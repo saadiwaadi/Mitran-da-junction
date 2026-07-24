@@ -198,3 +198,16 @@ export interface ListItemRating {
   review_text?: string
   created_at: string
 }
+
+// Phase 3: fixed catalog of 9 pixel avatars, first-come-first-served.
+// Not part of the Phase 1 backend migrations — this is new Phase 3 client
+// state. is_locked/claimed_by are separate fields (rather than inferring
+// "locked" from claimed_by being set) so an eventual admin-override screen
+// can lock/unlock independently of who last claimed it.
+export interface AvatarSprite {
+  id: string
+  name: string
+  claimed_by?: string
+  is_locked: boolean
+  claimed_at?: string
+}

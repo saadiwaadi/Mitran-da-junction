@@ -27,6 +27,24 @@
   color-scheme: dark;
 }
 
+/* Light mode = the classic DMG green LCD screen, not just an inverted
+   palette — a real second identity, on-brand with the "GBC-era" direction
+   dark mode already takes. Toggled via profiles.theme_preference. */
+:root[data-theme='light'] {
+  --color-bg: #9bbc0f;
+  --color-bg-panel: #8bac0f;
+  --color-bg-panel-raised: #9bbc0f;
+  --color-bg-inset: #306230;
+
+  --color-border: #0f380f;
+  --color-border-soft: #306230;
+
+  --color-text: #0f380f;
+  --color-text-dim: #306230;
+
+  color-scheme: light;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -108,7 +126,9 @@ button {
 
 .app-content {
   flex: 1;
-  padding: 16px 16px calc(200px + env(safe-area-inset-bottom));
+  /* Extra top clearance keeps the fixed ProfileChip (top-right) from
+     overlapping each screen's own header action button. */
+  padding: calc(52px + env(safe-area-inset-top)) 16px calc(200px + env(safe-area-inset-bottom));
   max-width: 640px;
   width: 100%;
   margin: 0 auto;

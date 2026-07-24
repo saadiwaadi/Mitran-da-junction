@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import { ensureSeeded, getCurrentUserId, listMembers, setCurrentUserId } from '../services/seed'
 import { db } from './db'
 import { notify } from './notify'
-import type { Profile } from '../types/db'
+import type { Profile, ThemePreference } from '../types/db'
 
 // Stubbed auth for Phase 2 — no real login, just a "logged in as <member>"
 // local state backed by Dexie. Per the checkpoint: universal login screen,
@@ -13,6 +13,7 @@ interface AuthContextValue {
   members: Profile[]
   loading: boolean
   switchUser: (id: string) => Promise<void>
+  setThemePreference: (pref: ThemePreference) => Promise<void>
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined)
@@ -45,6 +46,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
+  // Applies the current user's theme to the document root so CSS's
+  // :root[data-theme='light'] override picks it up. Runs whenever the
+  // logged-in user (or their preference) changes.
+  useEffect(() => {
+    document.documentElement.dataset.theme = currentUser?.theme_preference ?? 'dark'
+  }, [currentUser?.theme_preference])
+
   async function switchUser(id: string) {
     try {
       setCurrentUserId(id)
@@ -60,8 +68,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }
 
+  async function setThemePreference(pref: ThemePreference) {
+    if (!currentUser) return
+    try {
+      await db.profiles.update(currentUser.id, { theme_preference: pref })
+      setCurrentUser({ ...currentUser, theme_preference: pref })
+    } catch (err) {
+      console.error('Failed to update theme preference:', err)
+      notify.error("Couldn't save your theme preference. Try again.")
+    }
+  }
+
   return (
-    <AuthContext.Provider value={{ currentUser, members, loading, switchUser }}>{children}</AuthContext.Provider>
+    <AuthContext.Provider value={{ currentUser, members, loading, switchUser, setThemePreference }}>
+      {children}
+    </AuthContext.Provider>
   )
 }
 

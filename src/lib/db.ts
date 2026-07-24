@@ -18,6 +18,7 @@ import type {
   ListBranch,
   ListItem,
   ListItemRating,
+  AvatarSprite,
 } from '../types/db'
 
 // Dexie schema mirrors supabase/migrations table-for-table (Phase 1
@@ -43,6 +44,7 @@ export const db = new Dexie('mitran_da_junction') as Dexie & {
   list_branches: EntityTable<ListBranch, 'id'>
   list_items: EntityTable<ListItem, 'id'>
   list_item_ratings: EntityTable<ListItemRating, 'id'>
+  avatars: EntityTable<AvatarSprite, 'id'>
 }
 
 db.version(1).stores({
@@ -64,6 +66,7 @@ db.version(1).stores({
   list_branches: 'id, category_id',
   list_items: 'id, branch_id, trip_id',
   list_item_ratings: 'id, item_id, member_id, &[item_id+member_id]',
+  avatars: 'id, claimed_by',
 })
 
 export function newId(): string {

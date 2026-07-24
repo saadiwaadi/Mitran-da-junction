@@ -55,7 +55,9 @@ export function MoneyBackPetitionScreen() {
   const isDebtor = currentUser.id === details.debtor_id
   const isPoster = currentUser.id === details.creditor_id
   const isEligibleVoter = !isDebtor && !isPoster
-  const isWitness = details.witness_id === currentUser.id || details.visibility === 'witnessed'
+  // A named witness is exclusive to that person; an "open" witnessed claim
+  // (no witness_id) lets anyone opt in to act as witness.
+  const isWitness = details.visibility === 'witnessed' && (details.witness_id ? details.witness_id === currentUser.id : true)
 
   async function handleAccept() {
     if (!petitionId) return
@@ -154,7 +156,8 @@ export function MoneyBackPetitionScreen() {
         <p style={{ margin: '4px 0 0', fontSize: 26 }}>{details.amount.toFixed(2)}</p>
         <p style={{ margin: '4px 0 0', fontSize: 14, color: 'var(--color-text-dim)' }}>
           {details.visibility === 'witnessed' ? 'Witnessed' : 'Private'}
-          {details.witness_id ? ` — witness: ${nameOf(details.witness_id)}` : ''}
+          {details.visibility === 'witnessed' &&
+            (details.witness_id ? ` — witness: ${nameOf(details.witness_id)}` : ' — open to any witness')}
         </p>
         <div style={{ marginTop: 8 }}>
           <StatusBadge status={details.resolution_status} />

@@ -195,6 +195,7 @@ function MoneyBackTab() {
   const [amount, setAmount] = useState('')
   const [debtorId, setDebtorId] = useState('')
   const [visibility, setVisibility] = useState<'private' | 'witnessed'>('private')
+  const [witnessMode, setWitnessMode] = useState<'open' | 'named'>('open')
   const [witnessId, setWitnessId] = useState('')
   const [formError, setFormError] = useState<string | undefined>()
   const [saving, setSaving] = useState(false)
@@ -221,6 +222,10 @@ function MoneyBackTab() {
       setFormError('Enter an amount greater than 0.')
       return
     }
+    if (visibility === 'witnessed' && witnessMode === 'named' && !witnessId) {
+      setFormError('Pick a specific witness, or switch to "leave it open".')
+      return
+    }
     if (!currentUser) return
     setFormError(undefined)
     setSaving(true)
@@ -231,7 +236,7 @@ function MoneyBackTab() {
           debtor_id: debtorId,
           amount: amt,
           visibility,
-          witness_id: visibility === 'witnessed' ? witnessId || undefined : undefined,
+          witness_id: visibility === 'witnessed' && witnessMode === 'named' ? witnessId || undefined : undefined,
         }),
       { errorMessage: "Couldn't file that claim. Try again." },
     )
@@ -240,6 +245,7 @@ function MoneyBackTab() {
     setAmount('')
     setDebtorId('')
     setVisibility('private')
+    setWitnessMode('open')
     setWitnessId('')
     setShowForm(false)
   }
@@ -278,17 +284,38 @@ function MoneyBackTab() {
 
           {visibility === 'witnessed' && (
             <>
-              <label style={labelStyle}>Witness (optional — anyone can opt in otherwise)</label>
-              <select value={witnessId} onChange={(e) => setWitnessId(e.target.value)} style={inputStyle}>
-                <option value="">No specific witness</option>
-                {members
-                  .filter((m) => m.id !== currentUser?.id && m.id !== debtorId)
-                  .map((m) => (
-                    <option key={m.id} value={m.id}>
-                      {m.display_name}
-                    </option>
-                  ))}
-              </select>
+              <label style={labelStyle}>Witness</label>
+              <div style={{ display: 'flex', gap: 6, marginBottom: 10 }}>
+                <PixelButton
+                  small
+                  variant={witnessMode === 'open' ? 'teal' : 'ghost'}
+                  onClick={() => {
+                    setWitnessMode('open')
+                    setWitnessId('')
+                  }}
+                >
+                  Leave Open
+                </PixelButton>
+                <PixelButton small variant={witnessMode === 'named' ? 'teal' : 'ghost'} onClick={() => setWitnessMode('named')}>
+                  Name Someone
+                </PixelButton>
+              </div>
+              {witnessMode === 'open' ? (
+                <p style={{ fontSize: 14, color: 'var(--color-text-dim)', marginTop: -4 }}>
+                  Anyone in the clan can opt in to witness this claim.
+                </p>
+              ) : (
+                <select value={witnessId} onChange={(e) => setWitnessId(e.target.value)} style={inputStyle}>
+                  <option value="">Choose a witness...</option>
+                  {members
+                    .filter((m) => m.id !== currentUser?.id && m.id !== debtorId)
+                    .map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {m.display_name}
+                      </option>
+                    ))}
+                </select>
+              )}
             </>
           )}
 

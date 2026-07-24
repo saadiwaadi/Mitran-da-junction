@@ -40,6 +40,24 @@ describe('moneyBack service', () => {
     expect(settlements[0]).toMatchObject({ debtor_id: debtor, creditor_id: creditor, amount: 500, status: 'accepted' })
   })
 
+  it('CRITICAL: two concurrent sweeps of the same overdue claim create exactly one settlement, not two', async () => {
+    // Same race class the self-check pass found: sweepMoneyBackDeadlines()
+    // is called from a useEffect on two different screens, and React
+    // StrictMode double-invokes effects on mount — without the
+    // transaction wrapper, both concurrent calls could read the petition
+    // as still 'pending' and both insert a settlement.
+    const [creditor, debtor] = members
+    const petition = await createMoneyBackPetition({ raised_by: creditor, debtor_id: debtor, amount: 300, visibility: 'private' })
+    await db.money_back_petitions.update(petition.id, { deadline_at: new Date(Date.now() - 1000).toISOString() })
+
+    await Promise.all([sweepMoneyBackDeadlines(), sweepMoneyBackDeadlines(), sweepMoneyBackDeadlines()])
+
+    const settlements = await db.settlements.where('source_id').equals(petition.id).toArray()
+    expect(settlements).toHaveLength(1)
+    const details = await db.money_back_petitions.get(petition.id)
+    expect(details?.resolution_status).toBe('auto_accepted')
+  })
+
   it('sweepMoneyBackDeadlines auto-accepts an expired pending claim', async () => {
     const [creditor, debtor] = members
     const petition = await createMoneyBackPetition({ raised_by: creditor, debtor_id: debtor, amount: 200, visibility: 'private' })

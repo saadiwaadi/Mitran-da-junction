@@ -77,7 +77,7 @@ export async function listItemsForBranch(branchId: string): Promise<ListItem[]> 
 }
 
 /** Archive-mode only: 1-8 rating + optional review, upserted per (item, member). */
-export async function rateListItem(itemId: string, memberId: string, rating: number, reviewText?: string): Promise<void> {
+export async function rateListItem(itemId: string, memberId: string, rating: number, reviewText?: string): Promise<true> {
   if (!Number.isInteger(rating) || rating < 1 || rating > 8) {
     throw new Error('Rating must be a whole number from 1 to 8.')
   }
@@ -95,6 +95,7 @@ export async function rateListItem(itemId: string, memberId: string, rating: num
     })
   }
   notify.saving()
+  return true
 }
 
 export async function listRatingsForItem(itemId: string): Promise<ListItemRating[]> {

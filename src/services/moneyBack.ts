@@ -204,25 +204,36 @@ export async function listWitnessActions(petitionId: string): Promise<WitnessAct
 // ---------- Deadline sweeps (mirror the Edge Functions locally) ----------
 
 /** Mirrors sweep-money-back-deadlines + auto_accept_money_back.sql. */
+/**
+ * Wrapped in a single transaction spanning both tables — this is called
+ * from a useEffect on two different screens, and under React StrictMode
+ * every effect double-fires on mount. Without the transaction, two
+ * concurrent calls could both read the same overdue petition as still
+ * 'pending' before either write commits, and both would insert a
+ * duplicate settlement (double-crediting the same claim). Same class of
+ * bug, same fix, as ensureSeeded()/claimAvatar().
+ */
 export async function sweepMoneyBackDeadlines(): Promise<number> {
   const now = nowIso()
-  const pending = await db.money_back_petitions.where('resolution_status').equals('pending').toArray()
-  const expired = pending.filter((d) => d.deadline_at < now)
-  for (const d of expired) {
-    await db.money_back_petitions.update(d.petition_id, { resolution_status: 'auto_accepted' })
-    await db.settlements.add({
-      id: newId(),
-      source_type: 'money_back_petition',
-      source_id: d.petition_id,
-      debtor_id: d.debtor_id,
-      creditor_id: d.creditor_id,
-      amount: d.amount,
-      status: 'auto_accepted',
-      created_at: nowIso(),
-      resolved_at: nowIso(),
-    })
-  }
-  return expired.length
+  return db.transaction('rw', db.money_back_petitions, db.settlements, async () => {
+    const pending = await db.money_back_petitions.where('resolution_status').equals('pending').toArray()
+    const expired = pending.filter((d) => d.deadline_at < now)
+    for (const d of expired) {
+      await db.money_back_petitions.update(d.petition_id, { resolution_status: 'auto_accepted' })
+      await db.settlements.add({
+        id: newId(),
+        source_type: 'money_back_petition',
+        source_id: d.petition_id,
+        debtor_id: d.debtor_id,
+        creditor_id: d.creditor_id,
+        amount: d.amount,
+        status: 'auto_accepted',
+        created_at: nowIso(),
+        resolved_at: nowIso(),
+      })
+    }
+    return expired.length
+  })
 }
 
 /**
@@ -231,10 +242,12 @@ export async function sweepMoneyBackDeadlines(): Promise<number> {
  * needs_admin_review. Deliberately does not call resolveClanVoteWinner.
  */
 export async function sweepClanVoteDeadlines(): Promise<number> {
-  const escalated = await db.money_back_petitions.where('resolution_status').equals('escalated').toArray()
-  const overdue = escalated.filter((d) => isPastEscalationDeadline(d.escalation_deadline_at))
-  for (const d of overdue) {
-    await db.money_back_petitions.update(d.petition_id, { resolution_status: 'needs_admin_review' })
-  }
-  return overdue.length
+  return db.transaction('rw', db.money_back_petitions, async () => {
+    const escalated = await db.money_back_petitions.where('resolution_status').equals('escalated').toArray()
+    const overdue = escalated.filter((d) => isPastEscalationDeadline(d.escalation_deadline_at))
+    for (const d of overdue) {
+      await db.money_back_petitions.update(d.petition_id, { resolution_status: 'needs_admin_review' })
+    }
+    return overdue.length
+  })
 }

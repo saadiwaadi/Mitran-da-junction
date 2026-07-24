@@ -89,13 +89,20 @@ export async function rejectSettlement(id: string, reason?: string): Promise<voi
   notify.saving()
 }
 
-/** Mirrors the sweep-settlement-deadlines Edge Function locally: pending settlements past their deadline auto-accept. Call on app load. */
+/**
+ * Mirrors the sweep-settlement-deadlines Edge Function locally: pending
+ * settlements past their deadline auto-accept. Update-only (no insert), so
+ * a StrictMode double-invoke re-applies the same status idempotently
+ * rather than duplicating data — lower risk than sweepMoneyBackDeadlines —
+ * but still transaction-wrapped for consistency and to keep the
+ * read-then-write from ever observing a half-applied sweep.
+ */
 export async function sweepExpiredSettlements(): Promise<number> {
   const now = new Date().toISOString()
-  const pending = await db.settlements.where('status').equals('pending').toArray()
-  const expired = pending.filter((s) => s.deadline_at && s.deadline_at < now)
-  await Promise.all(
-    expired.map((s) => db.settlements.update(s.id, { status: 'auto_accepted', resolved_at: nowIso() })),
-  )
-  return expired.length
+  return db.transaction('rw', db.settlements, async () => {
+    const pending = await db.settlements.where('status').equals('pending').toArray()
+    const expired = pending.filter((s) => s.deadline_at && s.deadline_at < now)
+    await Promise.all(expired.map((s) => db.settlements.update(s.id, { status: 'auto_accepted', resolved_at: nowIso() })))
+    return expired.length
+  })
 }

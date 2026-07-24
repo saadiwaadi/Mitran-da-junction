@@ -36,7 +36,7 @@ export async function setTripSuggestionStatus(
   memberId: string,
   status: TripSuggestionMemberStatus,
   note?: string,
-): Promise<void> {
+): Promise<true> {
   const existing = await db.trip_suggestion_status.where('[petition_id+member_id]').equals([petitionId, memberId]).first()
   if (existing) {
     await db.trip_suggestion_status.update(existing.id, { status, contribution_note: note, updated_at: nowIso() })
@@ -51,6 +51,7 @@ export async function setTripSuggestionStatus(
     })
   }
   notify.saving()
+  return true
 }
 
 // ---------- Add-Member Petition ----------

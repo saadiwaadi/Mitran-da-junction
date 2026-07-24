@@ -4,6 +4,7 @@ import { ScanlineOverlay } from './components/ScanlineOverlay'
 import { NotificationStack } from './components/NotificationStack'
 import { ConfirmDialogHost } from './components/ConfirmDialogHost'
 import { DPadNav } from './components/DPadNav'
+import { ProfileChip } from './components/ProfileChip'
 import { LoginScreen } from './screens/LoginScreen'
 import { TripListScreen } from './screens/TripListScreen'
 import { TripDetailScreen } from './screens/TripDetailScreen'
@@ -18,6 +19,7 @@ import { MoneyBackPetitionScreen } from './screens/MoneyBackPetitionScreen'
 import { ListsHomeScreen } from './screens/ListsHomeScreen'
 import { ListCategoryScreen } from './screens/ListCategoryScreen'
 import { ListBranchScreen } from './screens/ListBranchScreen'
+import { ProfileScreen } from './screens/ProfileScreen'
 
 function AppShell() {
   const { loading, currentUser } = useAuth()
@@ -50,8 +52,10 @@ function AppShell() {
         <Route path="/lists" element={<ListsHomeScreen />} />
         <Route path="/lists/:categoryId" element={<ListCategoryScreen />} />
         <Route path="/lists/:categoryId/:branchId" element={<ListBranchScreen />} />
+        <Route path="/profile" element={<ProfileScreen />} />
         <Route path="*" element={<Navigate to={currentUser ? '/trips' : '/login'} replace />} />
       </Routes>
+      {currentUser && <ProfileChip />}
       {currentUser && <DPadNav />}
     </div>
   )
