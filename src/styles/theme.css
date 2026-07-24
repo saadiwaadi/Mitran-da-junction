@@ -1,0 +1,115 @@
+:root {
+  /* GBC-leaning palette — deep purple/navy body, saturated cartridge accents */
+  --color-bg: #1b1030;
+  --color-bg-panel: #2d1b4e;
+  --color-bg-panel-raised: #3c2a63;
+  --color-bg-inset: #140b26;
+
+  --color-border: #4fd1c5;
+  --color-border-soft: #6e5aa8;
+
+  --color-text: #f5f0ff;
+  --color-text-dim: #a89bc7;
+
+  --color-yellow: #ffcc00;
+  --color-yellow-dark: #b88900;
+  --color-red: #ff5e5e;
+  --color-red-dark: #a83737;
+  --color-teal: #4fd1c5;
+  --color-teal-dark: #2f8f86;
+  --color-green: #7ee081;
+  --color-green-dark: #4a9c4d;
+
+  --font-pixel: 'Press Start 2P', monospace;
+  --font-body: 'VT323', monospace;
+
+  --pixel: 4px; /* base pixel unit for chunky borders/shadows */
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 20px;
+  line-height: 1.4;
+  -webkit-font-smoothing: none;
+  image-rendering: pixelated;
+  overflow-x: hidden;
+}
+
+h1,
+h2,
+h3,
+.pixel-heading {
+  font-family: var(--font-pixel);
+  line-height: 1.6;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  margin: 0 0 12px;
+}
+
+h1 {
+  font-size: 18px;
+}
+h2 {
+  font-size: 14px;
+}
+h3 {
+  font-size: 11px;
+}
+
+a {
+  color: var(--color-teal);
+}
+
+input,
+select,
+textarea,
+button {
+  font-family: var(--font-body);
+  font-size: 20px;
+}
+
+::selection {
+  background: var(--color-yellow);
+  color: var(--color-bg);
+}
+
+/* Chunky pixel panel: hard shadow instead of blur, no anti-aliased curves */
+.pixel-panel {
+  background: var(--color-bg-panel);
+  border: var(--pixel) solid var(--color-border);
+  box-shadow: var(--pixel) var(--pixel) 0 0 var(--color-bg-inset);
+  padding: 16px;
+}
+
+.pixel-panel--raised {
+  background: var(--color-bg-panel-raised);
+}
+
+.app-shell {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.app-content {
+  flex: 1;
+  padding: 16px 16px calc(200px + env(safe-area-inset-bottom));
+  max-width: 640px;
+  width: 100%;
+  margin: 0 auto;
+}
