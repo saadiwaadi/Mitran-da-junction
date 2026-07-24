@@ -1,0 +1,58 @@
+@keyframes boot-logo-pop {
+  0% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes boot-fade-out {
+  0%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.boot-sequence {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  /* Pure flourish, never friction — must never block a tap on whatever's
+     underneath, even for its ~2s duration. */
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  background: var(--color-bg);
+  animation: boot-fade-out 1.8s ease forwards;
+}
+
+.boot-sequence-logo {
+  width: 96px;
+  height: 96px;
+  image-rendering: pixelated;
+  animation: boot-logo-pop 0.6s steps(6) forwards;
+}
+
+.boot-sequence-title {
+  font-family: var(--font-pixel);
+  font-size: 11px;
+  color: var(--color-teal);
+  text-align: center;
+  letter-spacing: 1px;
+  opacity: 0;
+  animation: boot-logo-pop 0.4s ease forwards;
+  animation-delay: 0.4s;
+}

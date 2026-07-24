@@ -1,8 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Link } from 'react-router-dom'
 import { db } from '../lib/db'
-import { createTrip } from '../services/trips'
+import { createTrip, isTripFullySettled } from '../services/trips'
 import { useAuth } from '../lib/authContext'
 import { runAction } from '../lib/runAction'
 import { ScreenHeader } from '../components/ScreenHeader'
@@ -118,19 +118,43 @@ export function TripListScreen() {
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         {sorted.map((trip) => (
-          <Link key={trip.id} to={`/trips/${trip.id}`} style={{ textDecoration: 'none', color: 'inherit' }}>
-            <div className="pixel-panel">
-              <h2 style={{ marginBottom: 6 }}>{trip.name}</h2>
-              {trip.description && (
-                <p style={{ margin: 0, color: 'var(--color-text-dim)', fontSize: 18 }}>{trip.description}</p>
-              )}
-              {trip.trip_date && (
-                <p style={{ margin: '4px 0 0', color: 'var(--color-teal)', fontSize: 15 }}>{trip.trip_date}</p>
-              )}
-            </div>
-          </Link>
+          <TripCard key={trip.id} id={trip.id} name={trip.name} description={trip.description} tripDate={trip.trip_date} />
         ))}
       </div>
     </div>
+  )
+}
+
+// "Cleared" trips read like a beaten level in a level-select screen — a
+// checkmark badge distinct from the unmarked/in-progress look of a trip
+// that's still being sorted out.
+function TripCard({ id, name, description, tripDate }: { id: string; name: string; description?: string; tripDate?: string }) {
+  // Re-derives on every settlements/chipas change so the badge flips live
+  // the instant the last pending settlement on a trip clears.
+  useLiveQuery(() => db.chipas.where('trip_id').equals(id).toArray(), [id])
+  const settlementsTick = useLiveQuery(() => db.settlements.toArray(), [])
+  const [cleared, setCleared] = useState(false)
+
+  useEffect(() => {
+    isTripFullySettled(id)
+      .then(setCleared)
+      .catch((err) => console.error('Failed to check trip settled status:', err))
+  }, [id, settlementsTick])
+
+  return (
+    <Link to={`/trips/${id}`} style={{ textDecoration: 'none', color: 'inherit' }}>
+      <div className={`pixel-panel trip-card${cleared ? ' trip-card--cleared' : ''}`}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
+          <h2 style={{ marginBottom: 6 }}>{name}</h2>
+          {cleared && (
+            <span className="trip-card-badge" title="Fully settled — no pending settlements">
+              ✓ CLEARED
+            </span>
+          )}
+        </div>
+        {description && <p style={{ margin: 0, color: 'var(--color-text-dim)', fontSize: 18 }}>{description}</p>}
+        {tripDate && <p style={{ margin: '4px 0 0', color: 'var(--color-teal)', fontSize: 15 }}>{tripDate}</p>}
+      </div>
+    </Link>
   )
 }

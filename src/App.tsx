@@ -1,6 +1,8 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider, useAuth } from './lib/authContext'
 import { ScanlineOverlay } from './components/ScanlineOverlay'
+import { GameBoyBezel } from './components/GameBoyBezel'
+import { BootSequence } from './components/BootSequence'
 import { NotificationStack } from './components/NotificationStack'
 import { ConfirmDialogHost } from './components/ConfirmDialogHost'
 import { DPadNav } from './components/DPadNav'
@@ -34,7 +36,9 @@ function AppShell() {
 
   return (
     <div className="app-shell">
+      <GameBoyBezel />
       <ScanlineOverlay />
+      <BootSequence />
       <NotificationStack />
       <ConfirmDialogHost />
       <Routes>

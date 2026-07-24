@@ -5,6 +5,7 @@ import { db } from '../lib/db'
 import { createChipa } from '../services/chipas'
 import { useAuth } from '../lib/authContext'
 import { runAction } from '../lib/runAction'
+import { playActionBlip } from '../lib/sound'
 import { ScreenHeader } from '../components/ScreenHeader'
 import { PixelButton } from '../components/PixelButton'
 import { PixelTextField } from '../components/PixelTextField'
@@ -76,6 +77,7 @@ export function ChipaCreateScreen() {
           }),
         { errorMessage: "Couldn't save the Chipa. Try again." },
       )
+      playActionBlip()
     } catch {
       return
     } finally {

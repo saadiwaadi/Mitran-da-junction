@@ -4,6 +4,7 @@ import { db } from '../lib/db'
 import { useAuth } from '../lib/authContext'
 import { runAction } from '../lib/runAction'
 import { ensureAvatarsSeeded, AVATAR_CATALOG, claimAvatar } from '../services/avatars'
+import { getSoundEnabled, playActionBlip, setSoundEnabled } from '../lib/sound'
 import { ScreenHeader } from '../components/ScreenHeader'
 import { PixelButton } from '../components/PixelButton'
 import { AvatarSprite } from '../components/AvatarSprite'
@@ -12,6 +13,7 @@ import '../styles/profile.css'
 export function ProfileScreen() {
   const { currentUser, setThemePreference } = useAuth()
   const [claimingId, setClaimingId] = useState<string | null>(null)
+  const [soundOn, setSoundOn] = useState(() => getSoundEnabled())
 
   // The one-time write-seed lives in an effect, NOT inside the live query
   // below — Dexie's useLiveQuery forbids readwrite transactions in its
@@ -39,6 +41,7 @@ export function ProfileScreen() {
         successMessage: 'Claimed!',
         errorMessage: "Couldn't claim that avatar.",
       })
+      playActionBlip()
     } catch {
       // handled by runAction's toast
     } finally {
@@ -75,6 +78,33 @@ export function ProfileScreen() {
             onClick={() => setThemePreference('light')}
           >
             DMG Green
+          </PixelButton>
+        </div>
+      </div>
+
+      <div className="pixel-panel pixel-panel--raised" style={{ marginBottom: 16 }}>
+        <h3>Sound</h3>
+        <div style={{ display: 'flex', gap: 8 }}>
+          <PixelButton
+            small
+            variant={soundOn ? 'teal' : 'ghost'}
+            onClick={() => {
+              setSoundEnabled(true)
+              setSoundOn(true)
+              playActionBlip()
+            }}
+          >
+            On
+          </PixelButton>
+          <PixelButton
+            small
+            variant={!soundOn ? 'teal' : 'ghost'}
+            onClick={() => {
+              setSoundEnabled(false)
+              setSoundOn(false)
+            }}
+          >
+            Off
           </PixelButton>
         </div>
       </div>

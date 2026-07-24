@@ -83,6 +83,16 @@ export async function acceptSettlement(id: string): Promise<void> {
   notify.saving()
 }
 
+/**
+ * True once nothing is left `pending` between this debtor and creditor —
+ * the "debt cleared" moment the sound-FX level-up chime celebrates. Call
+ * after accepting a settlement between the two.
+ */
+export async function hasNoPendingSettlementsBetween(debtorId: string, creditorId: string): Promise<boolean> {
+  const pending = await db.settlements.where('status').equals('pending').toArray()
+  return !pending.some((s) => s.debtor_id === debtorId && s.creditor_id === creditorId)
+}
+
 export async function rejectSettlement(id: string, reason?: string): Promise<void> {
   const updated = await db.settlements.update(id, { status: 'rejected', resolved_at: nowIso(), reject_reason: reason })
   if (updated === 0) throw new Error('That settlement no longer exists — the list may be out of date.')

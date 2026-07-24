@@ -1,0 +1,27 @@
+/* Screen bezel/frame: a fixed overlay, purely decorative (pointer-events:
+   none), so it never shrinks the tappable content area — content layout is
+   untouched, this just paints a shell around it. Layered separately from
+   .scanline-overlay (different z-index, additive, not a replacement). */
+.gb-bezel {
+  position: fixed;
+  inset: 0;
+  z-index: 9998; /* just under .scanline-overlay's 9999 */
+  pointer-events: none;
+  border: 14px solid var(--color-bg-inset);
+  border-radius: 28px;
+  box-shadow:
+    inset 0 0 0 4px var(--color-border-soft),
+    0 0 0 2px var(--color-bg-inset);
+}
+
+/* Narrow/mobile viewports: thin the bezel down so it stays a flourish, not
+   friction — verified it doesn't meaningfully eat into the tappable area. */
+@media (max-width: 480px) {
+  .gb-bezel {
+    border-width: 6px;
+    border-radius: 14px;
+    box-shadow:
+      inset 0 0 0 3px var(--color-border-soft),
+      0 0 0 1px var(--color-bg-inset);
+  }
+}

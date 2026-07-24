@@ -1,9 +1,16 @@
 import { useEffect, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../lib/db'
-import { acceptSettlement, listSettlementsForUser, rejectSettlement, sweepExpiredSettlements } from '../services/settlements'
+import {
+  acceptSettlement,
+  hasNoPendingSettlementsBetween,
+  listSettlementsForUser,
+  rejectSettlement,
+  sweepExpiredSettlements,
+} from '../services/settlements'
 import { useAuth } from '../lib/authContext'
 import { runAction } from '../lib/runAction'
+import { playActionBlip, playLevelUpChime } from '../lib/sound'
 import { confirmAction } from '../lib/confirm'
 import { ScreenHeader } from '../components/ScreenHeader'
 import { PixelButton } from '../components/PixelButton'
@@ -110,6 +117,9 @@ function AwaitingSettlementCard({ settlement, debtorName }: { settlement: Settle
         successMessage: 'Settlement accepted.',
         errorMessage: "Couldn't accept this settlement. Try again.",
       })
+      const cleared = await hasNoPendingSettlementsBetween(settlement.debtor_id, settlement.creditor_id)
+      if (cleared) playLevelUpChime()
+      else playActionBlip()
     } catch {
       // handled by runAction's toast
     } finally {

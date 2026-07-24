@@ -2,6 +2,21 @@ import { db, newId, nowIso } from '../lib/db'
 import { notify } from '../lib/notify'
 import type { Trip } from '../types/db'
 
+/**
+ * "Cleared" for the trips-as-levels indicator: every Chipa logged on this
+ * trip has no settlement still `pending` against it. A trip with zero
+ * Chipas is deliberately NOT cleared — nothing has been logged yet, so
+ * there's nothing to have settled (avoids a false "cleared" flag on a
+ * brand-new trip).
+ */
+export async function isTripFullySettled(tripId: string): Promise<boolean> {
+  const chipas = await db.chipas.where('trip_id').equals(tripId).toArray()
+  if (chipas.length === 0) return false
+  const chipaIds = new Set(chipas.map((c) => c.id))
+  const pending = await db.settlements.where('status').equals('pending').toArray()
+  return !pending.some((s) => s.source_type === 'chipa' && chipaIds.has(s.source_id))
+}
+
 export async function listTrips(): Promise<Trip[]> {
   const trips = await db.trips.toArray()
   return trips.sort((a, b) => b.created_at.localeCompare(a.created_at))

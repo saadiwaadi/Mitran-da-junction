@@ -4,6 +4,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../lib/db'
 import { useAuth } from '../lib/authContext'
 import { runAction } from '../lib/runAction'
+import { playActionBlip } from '../lib/sound'
 import { confirmAction } from '../lib/confirm'
 import { adminOverrideAddMember, castAddMemberVote, getAddMemberVoteSummary, listAddMemberVotes } from '../services/petitions'
 import { ScreenHeader } from '../components/ScreenHeader'
@@ -38,6 +39,7 @@ export function AddMemberPetitionScreen() {
         successMessage: 'Vote recorded.',
         errorMessage: "Couldn't cast your vote. Try again.",
       })
+      playActionBlip()
     } catch {
       // handled by runAction's toast
     } finally {
