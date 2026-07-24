@@ -1,0 +1,88 @@
+.pixel-keyboard-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9500;
+  background: rgba(10, 5, 20, 0.35);
+}
+
+.pixel-keyboard-overlay {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 9501;
+  background: var(--color-bg-panel);
+  border-top: var(--pixel) solid var(--color-border);
+  padding: 10px 8px calc(10px + env(safe-area-inset-bottom));
+}
+
+.pixel-keyboard-row {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+
+.pixel-keyboard-row--indent {
+  padding: 0 14px;
+}
+
+.pixel-key {
+  flex: 1;
+  max-width: 34px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-bg-panel-raised);
+  color: var(--color-text);
+  border: 2px solid var(--color-border-soft);
+  box-shadow: 0 3px 0 0 var(--color-bg-inset);
+  font-family: var(--font-pixel);
+  font-size: 11px;
+  text-transform: uppercase;
+  cursor: pointer;
+  user-select: none;
+}
+
+.pixel-key:active,
+.pixel-key.is-active {
+  transform: translateY(3px);
+  box-shadow: none;
+  background: var(--color-yellow);
+  color: var(--color-bg);
+}
+
+.pixel-key--wide {
+  max-width: 52px;
+  flex: 1.6;
+  font-size: 9px;
+}
+
+.pixel-key--space {
+  max-width: none;
+  flex: 4;
+}
+
+.pixel-key--done {
+  max-width: none;
+  flex: 2;
+  background: var(--color-green);
+  color: var(--color-bg);
+  box-shadow: 0 3px 0 0 var(--color-green-dark);
+}
+
+.pixel-key--numeric {
+  max-width: none;
+  flex: 1;
+  height: 46px;
+  font-size: 16px;
+}
+
+.pixel-keyboard-numeric-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  max-width: 260px;
+  margin: 0 auto 8px;
+}

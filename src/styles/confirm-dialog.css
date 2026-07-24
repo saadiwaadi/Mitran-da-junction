@@ -1,0 +1,29 @@
+.confirm-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10001;
+  background: rgba(10, 5, 20, 0.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.confirm-panel {
+  max-width: 360px;
+  width: 100%;
+}
+
+.confirm-message {
+  font-size: 20px;
+  margin-bottom: 20px;
+}
+
+.confirm-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.confirm-actions .pixel-btn {
+  flex: 1;
+}

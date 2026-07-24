@@ -1,0 +1,52 @@
+.avatar-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.avatar-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  background: var(--color-bg-panel-raised);
+  border: 2px solid var(--color-border-soft);
+  box-shadow: 0 3px 0 0 var(--color-bg-inset);
+  padding: 10px 4px;
+  cursor: pointer;
+  transition: transform 60ms steps(2), box-shadow 60ms steps(2);
+}
+
+.avatar-tile:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: none;
+}
+
+.avatar-tile.is-mine {
+  border-color: var(--color-green);
+}
+
+.avatar-tile.is-locked {
+  opacity: 0.4;
+  cursor: not-allowed;
+  filter: grayscale(0.8);
+}
+
+.avatar-tile-name {
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  color: var(--color-text);
+  text-align: center;
+}
+
+.avatar-tile-lock {
+  font-family: var(--font-pixel);
+  font-size: 7px;
+  color: var(--color-red);
+}
+
+.avatar-tile-mine {
+  font-family: var(--font-pixel);
+  font-size: 7px;
+  color: var(--color-green);
+}

@@ -1,0 +1,102 @@
+.dpad-nav-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 100;
+  background: var(--color-bg-panel);
+  border-top: var(--pixel) solid var(--color-border);
+  padding: 14px 0 calc(14px + env(safe-area-inset-bottom));
+  display: flex;
+  justify-content: center;
+}
+
+.dpad-grid {
+  display: grid;
+  grid-template-columns: 54px 54px 54px;
+  grid-template-rows: 54px 54px 54px;
+  gap: 3px;
+}
+
+.dpad-arm {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 2px;
+  background: var(--color-bg-panel-raised);
+  color: var(--color-text-dim);
+  text-decoration: none;
+  border: 2px solid var(--color-border-soft);
+  box-shadow: 0 3px 0 0 var(--color-bg-inset);
+  transition: transform 60ms steps(2), box-shadow 60ms steps(2), color 100ms, background 100ms;
+  font-family: var(--font-pixel);
+  font-size: 7px;
+  letter-spacing: 0.5px;
+}
+
+.dpad-arm:active {
+  transform: translateY(3px);
+  box-shadow: none;
+}
+
+.dpad-arm .dpad-glyph {
+  font-size: 16px;
+  line-height: 1;
+}
+
+.dpad-arm--up {
+  grid-column: 2;
+  grid-row: 1;
+}
+.dpad-arm--left {
+  grid-column: 1;
+  grid-row: 2;
+}
+.dpad-arm--right {
+  grid-column: 3;
+  grid-row: 2;
+}
+.dpad-arm--down {
+  grid-column: 2;
+  grid-row: 3;
+}
+
+.dpad-arm.is-active {
+  background: var(--color-yellow);
+  color: var(--color-bg);
+  border-color: var(--color-yellow-dark);
+}
+
+.dpad-arm[aria-disabled='true'] {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.dpad-center {
+  grid-column: 2;
+  grid-row: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-bg-inset);
+  border: 2px solid var(--color-border-soft);
+  color: var(--color-teal);
+  font-family: var(--font-pixel);
+  font-size: 14px;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 3px 0 0 var(--color-bg-inset);
+  transition: transform 60ms steps(2), box-shadow 60ms steps(2), color 100ms, background 100ms;
+}
+
+.dpad-center:active {
+  transform: translateY(3px);
+  box-shadow: none;
+}
+
+.dpad-center.is-active {
+  background: var(--color-teal);
+  color: var(--color-bg);
+  border-color: var(--color-teal-dark);
+}

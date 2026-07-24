@@ -1,0 +1,22 @@
+.avatar-sprite {
+  image-rendering: pixelated;
+  background-repeat: no-repeat;
+  background-position: 0% 0;
+  animation: avatar-idle 1.1s steps(2, jump-none) infinite alternate;
+  flex-shrink: 0;
+}
+
+@keyframes avatar-idle {
+  from {
+    background-position: 0% 0;
+  }
+  to {
+    background-position: 100% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .avatar-sprite {
+    animation: none;
+  }
+}

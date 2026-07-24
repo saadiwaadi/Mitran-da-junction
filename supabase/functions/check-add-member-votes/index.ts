@@ -8,18 +8,14 @@ const supabase = createClient(
 );
 
 serve(async () => {
-  // Get all pending add‑member petitions that have no admin override
   const { data: petitions, error } = await supabase
     .from("add_member_petitions")
     .select("petition_id, votes_required")
     .is("admin_override_decision", null);
 
-  if (error) {
-    return new Response(JSON.stringify({ error: error.message }), { status: 500 });
-  }
+  if (error) return new Response(JSON.stringify({ error: error.message }), { status: 500 });
 
   for (const p of petitions) {
-    // Count positive votes
     const { data: votes, error: vErr } = await supabase
       .from("petition_votes")
       .select("id")
@@ -28,11 +24,7 @@ serve(async () => {
     if (vErr) continue;
 
     if (votes.length >= p.votes_required) {
-      // Resolve petition – set status to accepted; admin will later create the account
-      await supabase
-        .from("petitions")
-        .update({ status: "accepted" })
-        .eq("id", p.petition_id);
+      await supabase.from("petitions").update({ status: "accepted" }).eq("id", p.petition_id);
     }
   }
 

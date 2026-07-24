@@ -9,5 +9,5 @@ SELECT
     creditor_id,
     SUM(amount) AS net_owed
 FROM public.settlements
-WHERE status IN ('accepted','auto_accepted')
+WHERE status IN ('accepted', 'auto_accepted')
 GROUP BY debtor_id, creditor_id;

@@ -1,0 +1,110 @@
+.notification-stack {
+  position: fixed;
+  top: calc(12px + env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: min(360px, calc(100vw - 24px));
+  pointer-events: none;
+}
+
+.pixel-toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  line-height: 1.5;
+  padding: 10px 12px;
+  border: 3px solid var(--color-bg);
+  box-shadow: 0 var(--pixel) 0 0 var(--toast-shadow);
+  background: var(--toast-bg);
+  color: var(--toast-fg);
+  animation: toast-drop 150ms steps(3);
+}
+
+@keyframes toast-drop {
+  from {
+    transform: translateY(-140%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+.pixel-toast--saving {
+  --toast-bg: var(--color-yellow);
+  --toast-fg: var(--color-bg);
+  --toast-shadow: var(--color-yellow-dark);
+  width: auto;
+  padding: 8px 14px;
+}
+
+.pixel-toast--success {
+  --toast-bg: var(--color-green);
+  --toast-fg: var(--color-bg);
+  --toast-shadow: var(--color-green-dark);
+}
+
+.pixel-toast--error {
+  --toast-bg: var(--color-red);
+  --toast-fg: var(--color-text);
+  --toast-shadow: var(--color-red-dark);
+}
+
+.pixel-toast--info {
+  --toast-bg: var(--color-teal);
+  --toast-fg: var(--color-bg);
+  --toast-shadow: var(--color-teal-dark);
+}
+
+.pixel-toast-icon {
+  flex-shrink: 0;
+  font-size: 12px;
+}
+
+.pixel-toast-message {
+  flex: 1;
+  font-family: var(--font-body);
+  font-size: 17px;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.pixel-toast-close {
+  flex-shrink: 0;
+  background: none;
+  border: none;
+  color: inherit;
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  cursor: pointer;
+  padding: 2px 4px;
+  opacity: 0.8;
+}
+
+.pixel-toast-close:hover {
+  opacity: 1;
+}
+
+.pixel-toast--saving::after {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-left: 2px;
+  background: var(--color-bg);
+  animation: saving-blink 500ms steps(1) infinite;
+}
+
+@keyframes saving-blink {
+  50% {
+    opacity: 0;
+  }
+}

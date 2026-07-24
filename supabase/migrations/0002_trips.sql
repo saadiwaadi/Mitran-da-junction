@@ -1,5 +1,4 @@
 -- 0002_trips.sql
--- Create trips table
 CREATE TABLE IF NOT EXISTS public.trips (
     id uuid PRIMARY KEY,
     name text NOT NULL,
