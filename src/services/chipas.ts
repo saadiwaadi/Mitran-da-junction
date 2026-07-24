@@ -1,6 +1,6 @@
 import { db, newId, nowIso } from '../lib/db'
 import { recalculateChipaShares } from '../lib/recalcChipaShares'
-import { triggerSaving } from '../lib/saveFlourish'
+import { notify } from '../lib/notify'
 import type { Chipa, ChipaParticipant, ChipaPayer, ChipaSponsorship, OverrideType } from '../types/db'
 
 export async function listChipasForTrip(tripId: string): Promise<Chipa[]> {
@@ -41,7 +41,7 @@ export async function createChipa(input: {
   }))
   if (payers.length > 0) await db.chipa_payers.bulkAdd(payers)
 
-  triggerSaving()
+  notify.saving()
   return chipa
 }
 
@@ -75,7 +75,7 @@ export async function addParticipant(
   await db.chipa_participants.add(participant)
   await markSplit(chipaId)
   await recalculateChipaShares(chipaId)
-  triggerSaving()
+  notify.saving()
   return participant
 }
 
@@ -83,15 +83,16 @@ export async function updateParticipantOverride(
   participantId: string,
   overrideType: OverrideType,
   overrideValue?: number,
-): Promise<void> {
+): Promise<true> {
   const participant = await db.chipa_participants.get(participantId)
-  if (!participant) return
+  if (!participant) throw new Error('That participant no longer exists — the list may be out of date.')
   await db.chipa_participants.update(participantId, {
     override_type: overrideType,
     override_value: overrideType === 'partial' ? overrideValue : undefined,
   })
   await recalculateChipaShares(participant.chipa_id)
-  triggerSaving()
+  notify.saving()
+  return true
 }
 
 export async function removeParticipant(participantId: string): Promise<void> {
@@ -101,7 +102,7 @@ export async function removeParticipant(participantId: string): Promise<void> {
   await db.chipa_sponsorships.bulkDelete(sponsorships.map((s) => s.id))
   await db.chipa_participants.delete(participantId)
   await recalculateChipaShares(participant.chipa_id)
-  triggerSaving()
+  notify.saving()
 }
 
 /** Adds a sponsor covering a forgiven participant's share. Sponsor must already be a chipa_participant on this Chipa (deliberate scope limit — see Known Gotchas §5 item 9). */
@@ -111,7 +112,7 @@ export async function addSponsorship(
   sponsorAmount?: number,
 ): Promise<ChipaSponsorship> {
   const participant = await db.chipa_participants.get(chipaParticipantId)
-  if (!participant) throw new Error('Participant not found')
+  if (!participant) throw new Error('That participant no longer exists — the list may be out of date.')
 
   const sponsorship: ChipaSponsorship = {
     id: newId(),
@@ -121,7 +122,7 @@ export async function addSponsorship(
   }
   await db.chipa_sponsorships.add(sponsorship)
   await recalculateChipaShares(participant.chipa_id)
-  triggerSaving()
+  notify.saving()
   return sponsorship
 }
 
@@ -131,7 +132,7 @@ export async function removeSponsorship(sponsorshipId: string): Promise<void> {
   const participant = await db.chipa_participants.get(sponsorship.chipa_participant_id)
   await db.chipa_sponsorships.delete(sponsorshipId)
   if (participant) await recalculateChipaShares(participant.chipa_id)
-  triggerSaving()
+  notify.saving()
 }
 
 export async function markSplit(chipaId: string): Promise<void> {

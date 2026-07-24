@@ -1,7 +1,8 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider, useAuth } from './lib/authContext'
 import { ScanlineOverlay } from './components/ScanlineOverlay'
-import { SavingFlourish } from './components/SavingFlourish'
+import { NotificationStack } from './components/NotificationStack'
+import { ConfirmDialogHost } from './components/ConfirmDialogHost'
 import { DPadNav } from './components/DPadNav'
 import { LoginScreen } from './screens/LoginScreen'
 import { TripListScreen } from './screens/TripListScreen'
@@ -25,7 +26,8 @@ function AppShell() {
   return (
     <div className="app-shell">
       <ScanlineOverlay />
-      <SavingFlourish />
+      <NotificationStack />
+      <ConfirmDialogHost />
       <Routes>
         <Route path="/login" element={<LoginScreen />} />
         <Route path="/trips" element={<TripListScreen />} />

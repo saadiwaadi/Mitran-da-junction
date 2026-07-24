@@ -1,5 +1,5 @@
 import { db, newId, nowIso } from '../lib/db'
-import { triggerSaving } from '../lib/saveFlourish'
+import { notify } from '../lib/notify'
 import type { Trip } from '../types/db'
 
 export async function listTrips(): Promise<Trip[]> {
@@ -26,6 +26,6 @@ export async function createTrip(input: {
     created_at: nowIso(),
   }
   await db.trips.add(trip)
-  triggerSaving()
+  notify.saving()
   return trip
 }

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../lib/authContext'
+import { notify } from '../lib/notify'
 import { PixelButton } from '../components/PixelButton'
 
 export function LoginScreen() {
@@ -8,11 +9,18 @@ export function LoginScreen() {
   const navigate = useNavigate()
   const [selected, setSelected] = useState(currentUser?.id ?? '')
   const [forgotMessage, setForgotMessage] = useState(false)
+  const [loggingIn, setLoggingIn] = useState(false)
 
   const effectiveSelected = selected || currentUser?.id || ''
 
   async function handleLogin() {
-    if (effectiveSelected) await switchUser(effectiveSelected)
+    if (!effectiveSelected) {
+      notify.error('No clan members available — try reloading.')
+      return
+    }
+    setLoggingIn(true)
+    await switchUser(effectiveSelected)
+    setLoggingIn(false)
     navigate('/trips')
   }
 
@@ -62,9 +70,12 @@ export function LoginScreen() {
           ))}
         </select>
 
-        <PixelButton block onClick={handleLogin}>
-          Login
+        <PixelButton block onClick={handleLogin} disabled={loggingIn || members.length === 0}>
+          {loggingIn ? 'Logging in...' : 'Login'}
         </PixelButton>
+        {members.length === 0 && (
+          <p style={{ fontSize: 14, color: 'var(--color-red)', marginTop: 10 }}>⚠ No clan members found — try reloading.</p>
+        )}
 
         <button
           type="button"

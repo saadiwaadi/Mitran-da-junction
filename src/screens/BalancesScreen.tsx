@@ -3,6 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../lib/db'
 import { getBalancesForUser, type MemberBalanceRow } from '../services/balances'
 import { useAuth } from '../lib/authContext'
+import { notify } from '../lib/notify'
 import { ScreenHeader } from '../components/ScreenHeader'
 
 export function BalancesScreen() {
@@ -14,11 +15,16 @@ export function BalancesScreen() {
 
   useEffect(() => {
     if (!currentUser) return
-    getBalancesForUser(currentUser.id).then(setRows)
+    getBalancesForUser(currentUser.id)
+      .then(setRows)
+      .catch((err) => {
+        console.error('Failed to load balances:', err)
+        notify.error("Couldn't load balances. Try reloading.")
+      })
   }, [currentUser, settlementsVersion])
 
   const members = useLiveQuery(() => db.profiles.toArray(), []) ?? []
-  const nameOf = (id: string) => members.find((m) => m.id === id)?.display_name ?? '?'
+  const nameOf = (id: string) => members.find((m) => m.id === id)?.display_name ?? 'Unknown member'
 
   if (!currentUser) return null
 

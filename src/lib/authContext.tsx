@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { ensureSeeded, getCurrentUserId, listMembers, setCurrentUserId } from '../services/seed'
 import { db } from './db'
+import { notify } from './notify'
 import type { Profile } from '../types/db'
 
 // Stubbed auth for Phase 2 — no real login, just a "logged in as <member>"
@@ -24,13 +25,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let cancelled = false
     async function init() {
-      await ensureSeeded()
-      const [id, roster] = await Promise.all([getCurrentUserId(), listMembers()])
-      const user = await db.profiles.get(id)
-      if (cancelled) return
-      setCurrentUser(user ?? null)
-      setMembers(roster)
-      setLoading(false)
+      try {
+        await ensureSeeded()
+        const [id, roster] = await Promise.all([getCurrentUserId(), listMembers()])
+        const user = await db.profiles.get(id)
+        if (cancelled) return
+        setCurrentUser(user ?? null)
+        setMembers(roster)
+      } catch (err) {
+        console.error('Failed to initialize clan roster:', err)
+        if (!cancelled) notify.error("Couldn't load the clan roster. Try reloading.")
+      } finally {
+        if (!cancelled) setLoading(false)
+      }
     }
     init()
     return () => {
@@ -39,9 +46,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   async function switchUser(id: string) {
-    setCurrentUserId(id)
-    const user = await db.profiles.get(id)
-    setCurrentUser(user ?? null)
+    try {
+      setCurrentUserId(id)
+      const user = await db.profiles.get(id)
+      if (!user) {
+        notify.error("Couldn't find that member — try reloading.")
+        return
+      }
+      setCurrentUser(user)
+    } catch (err) {
+      console.error('Failed to switch user:', err)
+      notify.error("Couldn't switch users. Try again.")
+    }
   }
 
   return (

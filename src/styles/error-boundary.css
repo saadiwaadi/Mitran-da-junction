@@ -1,0 +1,50 @@
+.crash-screen {
+  min-height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+}
+
+.crash-panel {
+  max-width: 380px;
+}
+
+.crash-title {
+  color: var(--color-red);
+  font-size: 22px;
+  margin-bottom: 16px;
+  animation: crash-flicker 1.4s steps(2) infinite;
+}
+
+@keyframes crash-flicker {
+  0%,
+  90%,
+  100% {
+    opacity: 1;
+  }
+  95% {
+    opacity: 0.4;
+  }
+}
+
+.crash-message {
+  font-size: 20px;
+  color: var(--color-text-dim);
+  margin-bottom: 20px;
+}
+
+.crash-detail {
+  font-family: var(--font-body);
+  font-size: 15px;
+  color: var(--color-text-dim);
+  background: var(--color-bg-inset);
+  border: 2px solid var(--color-border-soft);
+  padding: 10px;
+  margin-bottom: 20px;
+  text-align: left;
+  max-height: 140px;
+  overflow: auto;
+  word-break: break-word;
+}

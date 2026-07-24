@@ -1,5 +1,5 @@
 import { db, newId, nowIso } from '../lib/db'
-import { triggerSaving } from '../lib/saveFlourish'
+import { notify } from '../lib/notify'
 import { listPayers } from './chipas'
 import type { Chipa, ChipaParticipant, Settlement } from '../types/db'
 
@@ -30,7 +30,7 @@ export async function createSettlement(input: {
     deadline_at: deadline.toISOString(),
   }
   await db.settlements.add(settlement)
-  triggerSaving()
+  notify.saving()
   return settlement
 }
 
@@ -78,13 +78,15 @@ export async function listSettlementsForUser(userId: string): Promise<Settlement
 }
 
 export async function acceptSettlement(id: string): Promise<void> {
-  await db.settlements.update(id, { status: 'accepted', resolved_at: nowIso() })
-  triggerSaving()
+  const updated = await db.settlements.update(id, { status: 'accepted', resolved_at: nowIso() })
+  if (updated === 0) throw new Error('That settlement no longer exists — the list may be out of date.')
+  notify.saving()
 }
 
 export async function rejectSettlement(id: string, reason?: string): Promise<void> {
-  await db.settlements.update(id, { status: 'rejected', resolved_at: nowIso(), reject_reason: reason })
-  triggerSaving()
+  const updated = await db.settlements.update(id, { status: 'rejected', resolved_at: nowIso(), reject_reason: reason })
+  if (updated === 0) throw new Error('That settlement no longer exists — the list may be out of date.')
+  notify.saving()
 }
 
 /** Mirrors the sweep-settlement-deadlines Edge Function locally: pending settlements past their deadline auto-accept. Call on app load. */

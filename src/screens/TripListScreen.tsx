@@ -4,9 +4,15 @@ import { Link } from 'react-router-dom'
 import { db } from '../lib/db'
 import { createTrip } from '../services/trips'
 import { useAuth } from '../lib/authContext'
+import { runAction } from '../lib/runAction'
 import { ScreenHeader } from '../components/ScreenHeader'
 import { PixelButton } from '../components/PixelButton'
-import { inputStyle } from '../styles/formStyles'
+import { PixelTextField } from '../components/PixelTextField'
+import { FieldError } from '../components/FieldError'
+import { inputStyle, labelStyle } from '../styles/formStyles'
+
+const NAME_MAX_LENGTH = 60
+const DESCRIPTION_MAX_LENGTH = 140
 
 export function TripListScreen() {
   const { currentUser } = useAuth()
@@ -15,17 +21,39 @@ export function TripListScreen() {
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
   const [tripDate, setTripDate] = useState('')
+  const [nameError, setNameError] = useState<string | undefined>()
+  const [saving, setSaving] = useState(false)
 
   const sorted = [...(trips ?? [])].sort((a, b) => b.created_at.localeCompare(a.created_at))
 
   async function handleCreate() {
-    if (!name.trim() || !currentUser) return
-    await createTrip({
-      name: name.trim(),
-      description: description.trim() || undefined,
-      trip_date: tripDate || undefined,
-      created_by: currentUser.id,
-    })
+    const trimmed = name.trim()
+    if (!trimmed) {
+      setNameError('Give the trip a name.')
+      return
+    }
+    if (trimmed.length > NAME_MAX_LENGTH) {
+      setNameError(`Keep it under ${NAME_MAX_LENGTH} characters.`)
+      return
+    }
+    if (!currentUser) {
+      setNameError('No logged-in user — try logging in again.')
+      return
+    }
+    setNameError(undefined)
+    setSaving(true)
+    const result = await runAction(
+      () =>
+        createTrip({
+          name: trimmed,
+          description: description.trim() || undefined,
+          trip_date: tripDate || undefined,
+          created_by: currentUser.id,
+        }),
+      { errorMessage: "Couldn't save the trip. Try again." },
+    )
+    setSaving(false)
+    if (!result) return
     setName('')
     setDescription('')
     setTripDate('')
@@ -46,26 +74,36 @@ export function TripListScreen() {
       {showForm && (
         <div className="pixel-panel pixel-panel--raised" style={{ marginBottom: 16 }}>
           <h3>New Trip</h3>
-          <input
+          <label style={labelStyle} htmlFor="trip-name">
+            Name
+          </label>
+          <PixelTextField
+            id="trip-name"
             placeholder="Trip name"
             value={name}
-            onChange={(e) => setName(e.target.value)}
-            style={inputStyle}
+            onChange={setName}
+            maxLength={NAME_MAX_LENGTH}
           />
-          <input
+          <FieldError message={nameError} />
+
+          <label style={labelStyle} htmlFor="trip-description">
+            Description
+          </label>
+          <PixelTextField
+            id="trip-description"
             placeholder="Description (optional)"
             value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            style={inputStyle}
+            onChange={setDescription}
+            maxLength={DESCRIPTION_MAX_LENGTH}
           />
-          <input
-            type="date"
-            value={tripDate}
-            onChange={(e) => setTripDate(e.target.value)}
-            style={inputStyle}
-          />
-          <PixelButton block onClick={handleCreate} disabled={!name.trim()}>
-            Save Trip
+
+          <label style={labelStyle} htmlFor="trip-date">
+            Date
+          </label>
+          <input id="trip-date" type="date" value={tripDate} onChange={(e) => setTripDate(e.target.value)} style={inputStyle} />
+
+          <PixelButton block onClick={handleCreate} disabled={saving}>
+            {saving ? 'Saving...' : 'Save Trip'}
           </PixelButton>
         </div>
       )}
