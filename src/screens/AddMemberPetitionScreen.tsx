@@ -33,11 +33,16 @@ export function AddMemberPetitionScreen() {
   async function handleVote(vote: boolean) {
     if (!petitionId || !currentUser) return
     setVoting(true)
-    await runAction(() => castAddMemberVote(petitionId, currentUser.id, vote), {
-      successMessage: 'Vote recorded.',
-      errorMessage: "Couldn't cast your vote. Try again.",
-    })
-    setVoting(false)
+    try {
+      await runAction(() => castAddMemberVote(petitionId, currentUser.id, vote), {
+        successMessage: 'Vote recorded.',
+        errorMessage: "Couldn't cast your vote. Try again.",
+      })
+    } catch {
+      // handled by runAction's toast
+    } finally {
+      setVoting(false)
+    }
   }
 
   async function handleOverride(decision: 'approved' | 'rejected') {
@@ -48,11 +53,16 @@ export function AddMemberPetitionScreen() {
     })
     if (!ok) return
     setOverriding(true)
-    await runAction(() => adminOverrideAddMember(petitionId, currentUser.id, decision), {
-      successMessage: `Petition ${decision}.`,
-      errorMessage: "Couldn't apply the override. Try again.",
-    })
-    setOverriding(false)
+    try {
+      await runAction(() => adminOverrideAddMember(petitionId, currentUser.id, decision), {
+        successMessage: `Petition ${decision}.`,
+        errorMessage: "Couldn't apply the override. Try again.",
+      })
+    } catch {
+      // handled by runAction's toast
+    } finally {
+      setOverriding(false)
+    }
   }
 
   if (petition === undefined || details === undefined) return null

@@ -83,7 +83,7 @@ export async function updateParticipantOverride(
   participantId: string,
   overrideType: OverrideType,
   overrideValue?: number,
-): Promise<true> {
+): Promise<void> {
   const participant = await db.chipa_participants.get(participantId)
   if (!participant) throw new Error('That participant no longer exists — the list may be out of date.')
   await db.chipa_participants.update(participantId, {
@@ -92,7 +92,6 @@ export async function updateParticipantOverride(
   })
   await recalculateChipaShares(participant.chipa_id)
   notify.saving()
-  return true
 }
 
 export async function removeParticipant(participantId: string): Promise<void> {

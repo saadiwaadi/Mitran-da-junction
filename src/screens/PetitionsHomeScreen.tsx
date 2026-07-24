@@ -70,12 +70,16 @@ function TripSuggestionTab() {
     if (!currentUser) return
     setTitleError(undefined)
     setSaving(true)
-    const result = await runAction(
-      () => createTripSuggestion({ title: title.trim(), description: description.trim() || undefined, raised_by: currentUser.id }),
-      { errorMessage: "Couldn't post that trip idea. Try again." },
-    )
-    setSaving(false)
-    if (!result) return
+    try {
+      await runAction(
+        () => createTripSuggestion({ title: title.trim(), description: description.trim() || undefined, raised_by: currentUser.id }),
+        { errorMessage: "Couldn't post that trip idea. Try again." },
+      )
+    } catch {
+      return
+    } finally {
+      setSaving(false)
+    }
     setTitle('')
     setDescription('')
     setShowForm(false)
@@ -136,12 +140,16 @@ function AddMemberTab() {
     if (!currentUser) return
     setNameError(undefined)
     setSaving(true)
-    const result = await runAction(
-      () => createAddMemberPetition({ raised_by: currentUser.id, nominee_name: name.trim(), nominee_contact: contact.trim() || undefined }),
-      { errorMessage: "Couldn't post that nomination. Try again." },
-    )
-    setSaving(false)
-    if (!result) return
+    try {
+      await runAction(
+        () => createAddMemberPetition({ raised_by: currentUser.id, nominee_name: name.trim(), nominee_contact: contact.trim() || undefined }),
+        { errorMessage: "Couldn't post that nomination. Try again." },
+      )
+    } catch {
+      return
+    } finally {
+      setSaving(false)
+    }
     setName('')
     setContact('')
     setShowForm(false)
@@ -201,8 +209,8 @@ function MoneyBackTab() {
   const [saving, setSaving] = useState(false)
 
   useEffect(() => {
-    runAction(() => sweepMoneyBackDeadlines(), { errorMessage: "Couldn't check for expired claims." })
-    runAction(() => sweepClanVoteDeadlines(), { errorMessage: "Couldn't check escalation deadlines." })
+    runAction(() => sweepMoneyBackDeadlines(), { errorMessage: "Couldn't check for expired claims." }).catch(() => {})
+    runAction(() => sweepClanVoteDeadlines(), { errorMessage: "Couldn't check escalation deadlines." }).catch(() => {})
   }, [])
 
   useEffect(() => {
@@ -229,19 +237,23 @@ function MoneyBackTab() {
     if (!currentUser) return
     setFormError(undefined)
     setSaving(true)
-    const result = await runAction(
-      () =>
-        createMoneyBackPetition({
-          raised_by: currentUser.id,
-          debtor_id: debtorId,
-          amount: amt,
-          visibility,
-          witness_id: visibility === 'witnessed' && witnessMode === 'named' ? witnessId || undefined : undefined,
-        }),
-      { errorMessage: "Couldn't file that claim. Try again." },
-    )
-    setSaving(false)
-    if (!result) return
+    try {
+      await runAction(
+        () =>
+          createMoneyBackPetition({
+            raised_by: currentUser.id,
+            debtor_id: debtorId,
+            amount: amt,
+            visibility,
+            witness_id: visibility === 'witnessed' && witnessMode === 'named' ? witnessId || undefined : undefined,
+          }),
+        { errorMessage: "Couldn't file that claim. Try again." },
+      )
+    } catch {
+      return
+    } finally {
+      setSaving(false)
+    }
     setAmount('')
     setDebtorId('')
     setVisibility('private')

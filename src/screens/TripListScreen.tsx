@@ -42,18 +42,22 @@ export function TripListScreen() {
     }
     setNameError(undefined)
     setSaving(true)
-    const result = await runAction(
-      () =>
-        createTrip({
-          name: trimmed,
-          description: description.trim() || undefined,
-          trip_date: tripDate || undefined,
-          created_by: currentUser.id,
-        }),
-      { errorMessage: "Couldn't save the trip. Try again." },
-    )
-    setSaving(false)
-    if (!result) return
+    try {
+      await runAction(
+        () =>
+          createTrip({
+            name: trimmed,
+            description: description.trim() || undefined,
+            trip_date: tripDate || undefined,
+            created_by: currentUser.id,
+          }),
+        { errorMessage: "Couldn't save the trip. Try again." },
+      )
+    } catch {
+      return
+    } finally {
+      setSaving(false)
+    }
     setName('')
     setDescription('')
     setTripDate('')

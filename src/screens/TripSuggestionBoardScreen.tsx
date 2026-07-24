@@ -40,11 +40,15 @@ export function TripSuggestionBoardScreen() {
   async function handleSave() {
     if (!petitionId || !currentUser) return
     setSaving(true)
-    const result = await runAction(() => setTripSuggestionStatus(petitionId, currentUser.id, selectedStatus, note.trim() || undefined), {
-      errorMessage: "Couldn't update your status. Try again.",
-    })
-    setSaving(false)
-    if (result === undefined) return
+    try {
+      await runAction(() => setTripSuggestionStatus(petitionId, currentUser.id, selectedStatus, note.trim() || undefined), {
+        errorMessage: "Couldn't update your status. Try again.",
+      })
+    } catch {
+      return
+    } finally {
+      setSaving(false)
+    }
     setEditing(false)
   }
 

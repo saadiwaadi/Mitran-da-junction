@@ -11,6 +11,7 @@ import { PixelTextField } from '../components/PixelTextField'
 import { PixelNumberField } from '../components/PixelNumberField'
 import { FieldError } from '../components/FieldError'
 import { inputStyle, labelStyle } from '../styles/formStyles'
+import type { Chipa } from '../types/db'
 
 const DESCRIPTION_MAX_LENGTH = 80
 const MAX_AMOUNT = 10_000_000
@@ -61,20 +62,25 @@ export function ChipaCreateScreen() {
     }
 
     setSaving(true)
-    const chipa = await runAction(
-      () =>
-        createChipa({
-          trip_id: tripId,
-          description: description.trim() || undefined,
-          total_amount: amount,
-          currency,
-          created_by: currentUser.id,
-          payer_ids: payerIds,
-        }),
-      { errorMessage: "Couldn't save the Chipa. Try again." },
-    )
-    setSaving(false)
-    if (!chipa) return
+    let chipa: Chipa
+    try {
+      chipa = await runAction(
+        () =>
+          createChipa({
+            trip_id: tripId,
+            description: description.trim() || undefined,
+            total_amount: amount,
+            currency,
+            created_by: currentUser.id,
+            payer_ids: payerIds,
+          }),
+        { errorMessage: "Couldn't save the Chipa. Try again." },
+      )
+    } catch {
+      return
+    } finally {
+      setSaving(false)
+    }
     navigate(`/trips/${tripId}/chipas/${chipa.id}`)
   }
 

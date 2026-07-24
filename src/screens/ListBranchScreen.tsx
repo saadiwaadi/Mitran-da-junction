@@ -34,19 +34,23 @@ export function ListBranchScreen() {
     if (!branchId || !currentUser) return
     setNameError(undefined)
     setSaving(true)
-    const result = await runAction(
-      () =>
-        createListItem({
-          branch_id: branchId,
-          name: name.trim(),
-          notes: notes.trim() || undefined,
-          trip_id: tripId || undefined,
-          created_by: currentUser.id,
-        }),
-      { errorMessage: "Couldn't add that item. Try again." },
-    )
-    setSaving(false)
-    if (!result) return
+    try {
+      await runAction(
+        () =>
+          createListItem({
+            branch_id: branchId,
+            name: name.trim(),
+            notes: notes.trim() || undefined,
+            trip_id: tripId || undefined,
+            created_by: currentUser.id,
+          }),
+        { errorMessage: "Couldn't add that item. Try again." },
+      )
+    } catch {
+      return
+    } finally {
+      setSaving(false)
+    }
     setName('')
     setNotes('')
     setTripId('')
@@ -136,11 +140,15 @@ function ArchiveItemCard({ itemId, name, tripName }: { itemId: string; name: str
   async function handleRate() {
     if (!currentUser) return
     setSaving(true)
-    const result = await runAction(() => rateListItem(itemId, currentUser.id, rating, review.trim() || undefined), {
-      errorMessage: "Couldn't save your rating. Try again.",
-    })
-    setSaving(false)
-    if (result === undefined) return
+    try {
+      await runAction(() => rateListItem(itemId, currentUser.id, rating, review.trim() || undefined), {
+        errorMessage: "Couldn't save your rating. Try again.",
+      })
+    } catch {
+      return
+    } finally {
+      setSaving(false)
+    }
     setEditing(false)
   }
 

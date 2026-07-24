@@ -11,11 +11,15 @@ function friendlyMessage(err: unknown): string {
  * go through this instead of calling a service function directly — it
  * guarantees a failure never fails silently (console.error + a themed
  * notify.error toast) and optionally confirms success.
+ *
+ * Failure is signaled by rethrowing, never by the return value — a
+ * void-returning service function's successful `undefined` must never be
+ * confusable with failure. Callers detect failure with try/catch.
  */
 export async function runAction<T>(
   fn: () => Promise<T>,
   options?: { successMessage?: string; errorMessage?: string },
-): Promise<T | undefined> {
+): Promise<T> {
   try {
     const result = await fn()
     if (options?.successMessage) notify.success(options.successMessage)
@@ -23,6 +27,6 @@ export async function runAction<T>(
   } catch (err) {
     console.error(err)
     notify.error(options?.errorMessage ?? friendlyMessage(err))
-    return undefined
+    throw err
   }
 }

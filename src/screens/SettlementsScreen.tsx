@@ -28,7 +28,7 @@ export function SettlementsScreen() {
   const nameOf = (id: string) => members.find((m) => m.id === id)?.display_name ?? 'Unknown member'
 
   useEffect(() => {
-    runAction(() => sweepExpiredSettlements(), { errorMessage: "Couldn't check for expired settlements." })
+    runAction(() => sweepExpiredSettlements(), { errorMessage: "Couldn't check for expired settlements." }).catch(() => {})
   }, [])
 
   useEffect(() => {
@@ -105,20 +105,30 @@ function AwaitingSettlementCard({ settlement, debtorName }: { settlement: Settle
     })
     if (!ok) return
     setBusy(true)
-    await runAction(() => acceptSettlement(settlement.id), {
-      successMessage: 'Settlement accepted.',
-      errorMessage: "Couldn't accept this settlement. Try again.",
-    })
-    setBusy(false)
+    try {
+      await runAction(() => acceptSettlement(settlement.id), {
+        successMessage: 'Settlement accepted.',
+        errorMessage: "Couldn't accept this settlement. Try again.",
+      })
+    } catch {
+      // handled by runAction's toast
+    } finally {
+      setBusy(false)
+    }
   }
 
   async function handleConfirmReject() {
     setBusy(true)
-    await runAction(() => rejectSettlement(settlement.id, reason.trim() || undefined), {
-      successMessage: 'Settlement rejected.',
-      errorMessage: "Couldn't reject this settlement. Try again.",
-    })
-    setBusy(false)
+    try {
+      await runAction(() => rejectSettlement(settlement.id, reason.trim() || undefined), {
+        successMessage: 'Settlement rejected.',
+        errorMessage: "Couldn't reject this settlement. Try again.",
+      })
+    } catch {
+      return
+    } finally {
+      setBusy(false)
+    }
     setRejecting(false)
     setReason('')
   }

@@ -75,11 +75,15 @@ export function ChipaDetailScreen() {
     }
     setAddValueError(undefined)
     setAddingParticipant(true)
-    const result = await runAction(() => addParticipant(chipaId, addingMemberId, addingOverride, overrideValue), {
-      errorMessage: "Couldn't add that participant. Try again.",
-    })
-    setAddingParticipant(false)
-    if (!result) return
+    try {
+      await runAction(() => addParticipant(chipaId, addingMemberId, addingOverride, overrideValue), {
+        errorMessage: "Couldn't add that participant. Try again.",
+      })
+    } catch {
+      return
+    } finally {
+      setAddingParticipant(false)
+    }
     setAddingMemberId('')
     setAddingOverride('none')
     setAddingValue('')
@@ -237,11 +241,15 @@ function ParticipantRow({
     }
     setOverrideError(undefined)
     setSavingOverride(true)
-    const result = await runAction(() => updateParticipantOverride(participant.id, overrideType, value), {
-      errorMessage: "Couldn't update this override. Try again.",
-    })
-    setSavingOverride(false)
-    if (!result) return
+    try {
+      await runAction(() => updateParticipantOverride(participant.id, overrideType, value), {
+        errorMessage: "Couldn't update this override. Try again.",
+      })
+    } catch {
+      return
+    } finally {
+      setSavingOverride(false)
+    }
     setEditingOverride(false)
   }
 
@@ -253,21 +261,25 @@ function ParticipantRow({
     await runAction(() => removeParticipant(participant.id), {
       successMessage: `${memberName} removed.`,
       errorMessage: "Couldn't remove this participant.",
-    })
+    }).catch(() => {})
   }
 
   async function handleSettleShare() {
     setSettling(true)
-    const created = await runAction(() => settleChipaShare(chipa, participant), {
-      errorMessage: "Couldn't start the settlement. Try again.",
-    })
-    setSettling(false)
-    if (created === undefined) return
-    if (created.length === 0) {
-      notify.info("You're the only payer on this Chipa — nothing to settle.")
-      return
+    try {
+      const created = await runAction(() => settleChipaShare(chipa, participant), {
+        errorMessage: "Couldn't start the settlement. Try again.",
+      })
+      if (created.length === 0) {
+        notify.info("You're the only payer on this Chipa — nothing to settle.")
+        return
+      }
+      notify.success('Settlement started — waiting on confirmation.')
+    } catch {
+      // handled by runAction's toast
+    } finally {
+      setSettling(false)
     }
-    notify.success('Settlement started — waiting on confirmation.')
   }
 
   async function handleAddSponsor() {
@@ -286,11 +298,15 @@ function ParticipantRow({
     }
     setSponsorError(undefined)
     setAddingSponsor(true)
-    const result = await runAction(() => addSponsorship(participant.id, addingSponsorId, amount), {
-      errorMessage: "Couldn't add that sponsor. Try again.",
-    })
-    setAddingSponsor(false)
-    if (!result) return
+    try {
+      await runAction(() => addSponsorship(participant.id, addingSponsorId, amount), {
+        errorMessage: "Couldn't add that sponsor. Try again.",
+      })
+    } catch {
+      return
+    } finally {
+      setAddingSponsor(false)
+    }
     setAddingSponsorId('')
     setAddingSponsorAmount('')
   }
@@ -301,7 +317,7 @@ function ParticipantRow({
     await runAction(() => removeSponsorship(sponsorshipId), {
       successMessage: `${sponsorName} is no longer sponsoring.`,
       errorMessage: "Couldn't remove that sponsor.",
-    })
+    }).catch(() => {})
   }
 
   return (

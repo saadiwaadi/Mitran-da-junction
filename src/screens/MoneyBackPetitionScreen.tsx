@@ -38,8 +38,8 @@ export function MoneyBackPetitionScreen() {
   const nameOf = (id: string) => members.find((m) => m.id === id)?.display_name ?? 'Unknown member'
 
   useEffect(() => {
-    runAction(() => sweepMoneyBackDeadlines(), { errorMessage: "Couldn't check for expired claims." })
-    runAction(() => sweepClanVoteDeadlines(), { errorMessage: "Couldn't check escalation deadlines." })
+    runAction(() => sweepMoneyBackDeadlines(), { errorMessage: "Couldn't check for expired claims." }).catch(() => {})
+    runAction(() => sweepClanVoteDeadlines(), { errorMessage: "Couldn't check escalation deadlines." }).catch(() => {})
   }, [])
 
   const [rejecting, setRejecting] = useState(false)
@@ -67,22 +67,32 @@ export function MoneyBackPetitionScreen() {
     })
     if (!ok) return
     setBusy(true)
-    await runAction(() => acceptMoneyBackPetition(petitionId), {
-      successMessage: 'Claim accepted — settled.',
-      errorMessage: "Couldn't accept this claim. Try again.",
-    })
-    setBusy(false)
+    try {
+      await runAction(() => acceptMoneyBackPetition(petitionId), {
+        successMessage: 'Claim accepted — settled.',
+        errorMessage: "Couldn't accept this claim. Try again.",
+      })
+    } catch {
+      return
+    } finally {
+      setBusy(false)
+    }
   }
 
   async function handleReject() {
     if (!petitionId) return
     if (!rejectReason.trim()) return
     setBusy(true)
-    await runAction(() => rejectMoneyBackPetition(petitionId, rejectReason.trim()), {
-      successMessage: 'Claim rejected.',
-      errorMessage: "Couldn't reject this claim. Try again.",
-    })
-    setBusy(false)
+    try {
+      await runAction(() => rejectMoneyBackPetition(petitionId, rejectReason.trim()), {
+        successMessage: 'Claim rejected.',
+        errorMessage: "Couldn't reject this claim. Try again.",
+      })
+    } catch {
+      return
+    } finally {
+      setBusy(false)
+    }
     setRejecting(false)
     setRejectReason('')
   }
@@ -98,32 +108,47 @@ export function MoneyBackPetitionScreen() {
     })
     if (!ok) return
     setBusy(true)
-    await runAction(() => escalateMoneyBackPetition(petitionId, deadline), {
-      successMessage: 'Escalated to a clan vote.',
-      errorMessage: "Couldn't escalate this claim. Try again.",
-    })
-    setBusy(false)
+    try {
+      await runAction(() => escalateMoneyBackPetition(petitionId, deadline), {
+        successMessage: 'Escalated to a clan vote.',
+        errorMessage: "Couldn't escalate this claim. Try again.",
+      })
+    } catch {
+      return
+    } finally {
+      setBusy(false)
+    }
     setEscalating(false)
   }
 
   async function handleClanVote(favor: 'poster' | 'debtor') {
     if (!petitionId || !currentUser) return
     setBusy(true)
-    await runAction(() => castClanVote(petitionId, currentUser.id, favor), {
-      successMessage: 'Vote recorded.',
-      errorMessage: "Couldn't cast your vote. Try again.",
-    })
-    setBusy(false)
+    try {
+      await runAction(() => castClanVote(petitionId, currentUser.id, favor), {
+        successMessage: 'Vote recorded.',
+        errorMessage: "Couldn't cast your vote. Try again.",
+      })
+    } catch {
+      // handled by runAction's toast
+    } finally {
+      setBusy(false)
+    }
   }
 
   async function handleWitnessAction(action: 'nudge' | 'co_confirm') {
     if (!petitionId || !currentUser) return
     setBusy(true)
-    await runAction(() => addWitnessAction(petitionId, currentUser.id, action), {
-      successMessage: action === 'nudge' ? `${nameOf(details!.debtor_id)} nudged.` : 'You co-confirmed this debt.',
-      errorMessage: "Couldn't record that action. Try again.",
-    })
-    setBusy(false)
+    try {
+      await runAction(() => addWitnessAction(petitionId, currentUser.id, action), {
+        successMessage: action === 'nudge' ? `${nameOf(details!.debtor_id)} nudged.` : 'You co-confirmed this debt.',
+        errorMessage: "Couldn't record that action. Try again.",
+      })
+    } catch {
+      // handled by runAction's toast
+    } finally {
+      setBusy(false)
+    }
   }
 
   async function handleAdminResolve(favor: 'poster' | 'debtor') {
@@ -134,11 +159,16 @@ export function MoneyBackPetitionScreen() {
     })
     if (!ok) return
     setBusy(true)
-    await runAction(() => adminResolveMoneyBack(petitionId, favor), {
-      successMessage: 'Resolved.',
-      errorMessage: "Couldn't resolve this claim. Try again.",
-    })
-    setBusy(false)
+    try {
+      await runAction(() => adminResolveMoneyBack(petitionId, favor), {
+        successMessage: 'Resolved.',
+        errorMessage: "Couldn't resolve this claim. Try again.",
+      })
+    } catch {
+      // handled by runAction's toast
+    } finally {
+      setBusy(false)
+    }
   }
 
   const votesForPoster = clanVotes.filter((v) => v.vote_favor === 'poster').length

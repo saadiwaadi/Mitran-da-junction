@@ -31,12 +31,16 @@ export function ListCategoryScreen() {
     if (!categoryId || !currentUser) return
     setNameError(undefined)
     setSaving(true)
-    const result = await runAction(
-      () => createListBranch({ category_id: categoryId, name: name.trim(), mode, created_by: currentUser.id }),
-      { errorMessage: "Couldn't create that branch. Try again." },
-    )
-    setSaving(false)
-    if (!result) return
+    try {
+      await runAction(
+        () => createListBranch({ category_id: categoryId, name: name.trim(), mode, created_by: currentUser.id }),
+        { errorMessage: "Couldn't create that branch. Try again." },
+      )
+    } catch {
+      return
+    } finally {
+      setSaving(false)
+    }
     setName('')
     setMode('archive')
     setShowForm(false)

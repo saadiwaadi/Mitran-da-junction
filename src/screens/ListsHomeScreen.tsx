@@ -28,11 +28,15 @@ export function ListsHomeScreen() {
     if (!currentUser) return
     setNameError(undefined)
     setSaving(true)
-    const result = await runAction(() => createListCategory(name.trim(), currentUser.id), {
-      errorMessage: "Couldn't create that category. Try again.",
-    })
-    setSaving(false)
-    if (!result) return
+    try {
+      await runAction(() => createListCategory(name.trim(), currentUser.id), {
+        errorMessage: "Couldn't create that category. Try again.",
+      })
+    } catch {
+      return
+    } finally {
+      setSaving(false)
+    }
     setName('')
     setShowForm(false)
   }

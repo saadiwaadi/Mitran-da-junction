@@ -53,7 +53,7 @@ export async function getMemberAvatar(memberId: string): Promise<AvatarSprite | 
  * transaction serialization to see the first one's write before its own
  * check runs.
  */
-export async function claimAvatar(avatarId: string, memberId: string): Promise<true> {
+export async function claimAvatar(avatarId: string, memberId: string): Promise<void> {
   await ensureAvatarsSeeded()
   await db.transaction('rw', db.avatars, async () => {
     const existingClaim = await db.avatars.where('claimed_by').equals(memberId).first()
@@ -70,7 +70,6 @@ export async function claimAvatar(avatarId: string, memberId: string): Promise<t
     await db.avatars.update(avatarId, { claimed_by: memberId, is_locked: true, claimed_at: nowIso() })
   })
   notify.saving()
-  return true
 }
 
 /** Admin-override capability — data model supports it now; no UI surface yet (per the checkpoint's explicit scope limit). */

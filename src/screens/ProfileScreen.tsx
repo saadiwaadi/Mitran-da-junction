@@ -19,7 +19,7 @@ export function ProfileScreen() {
   // ensureAvatarsSeeded() is itself idempotent (transaction-guarded, same
   // pattern as ensureSeeded()), so firing it here on every mount is safe.
   useEffect(() => {
-    runAction(() => ensureAvatarsSeeded(), { errorMessage: "Couldn't load the avatar catalog." })
+    runAction(() => ensureAvatarsSeeded(), { errorMessage: "Couldn't load the avatar catalog." }).catch(() => {})
   }, [])
 
   // Live-queried (pure read), not a one-time fetch — a claim made
@@ -34,11 +34,16 @@ export function ProfileScreen() {
   async function handleClaim(avatarId: string) {
     if (!currentUser) return
     setClaimingId(avatarId)
-    await runAction(() => claimAvatar(avatarId, currentUser.id), {
-      successMessage: 'Claimed!',
-      errorMessage: "Couldn't claim that avatar.",
-    })
-    setClaimingId(null)
+    try {
+      await runAction(() => claimAvatar(avatarId, currentUser.id), {
+        successMessage: 'Claimed!',
+        errorMessage: "Couldn't claim that avatar.",
+      })
+    } catch {
+      // handled by runAction's toast
+    } finally {
+      setClaimingId(null)
+    }
   }
 
   if (!currentUser) return null
