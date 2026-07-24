@@ -8,6 +8,7 @@ import { confirmAction } from '../lib/confirm'
 import { ScreenHeader } from '../components/ScreenHeader'
 import { PixelButton } from '../components/PixelButton'
 import { PixelTextField } from '../components/PixelTextField'
+import { hoursUntil } from '../lib/time'
 import type { Settlement } from '../types/db'
 
 const STATUS_COLOR: Record<Settlement['status'], string> = {
@@ -18,14 +19,6 @@ const STATUS_COLOR: Record<Settlement['status'], string> = {
 }
 
 const REASON_MAX_LENGTH = 100
-
-function hoursUntil(iso?: string): string {
-  if (!iso) return ''
-  const ms = new Date(iso).getTime() - Date.now()
-  if (ms <= 0) return 'past deadline'
-  const hrs = Math.round(ms / (1000 * 60 * 60))
-  return `${hrs}h left`
-}
 
 export function SettlementsScreen() {
   const { currentUser } = useAuth()

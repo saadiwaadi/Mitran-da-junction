@@ -11,6 +11,13 @@ import { ChipaCreateScreen } from './screens/ChipaCreateScreen'
 import { ChipaDetailScreen } from './screens/ChipaDetailScreen'
 import { BalancesScreen } from './screens/BalancesScreen'
 import { SettlementsScreen } from './screens/SettlementsScreen'
+import { PetitionsHomeScreen } from './screens/PetitionsHomeScreen'
+import { TripSuggestionBoardScreen } from './screens/TripSuggestionBoardScreen'
+import { AddMemberPetitionScreen } from './screens/AddMemberPetitionScreen'
+import { MoneyBackPetitionScreen } from './screens/MoneyBackPetitionScreen'
+import { ListsHomeScreen } from './screens/ListsHomeScreen'
+import { ListCategoryScreen } from './screens/ListCategoryScreen'
+import { ListBranchScreen } from './screens/ListBranchScreen'
 
 function AppShell() {
   const { loading, currentUser } = useAuth()
@@ -36,6 +43,13 @@ function AppShell() {
         <Route path="/trips/:tripId/chipas/:chipaId" element={<ChipaDetailScreen />} />
         <Route path="/balances" element={<BalancesScreen />} />
         <Route path="/settlements" element={<SettlementsScreen />} />
+        <Route path="/petitions" element={<PetitionsHomeScreen />} />
+        <Route path="/petitions/trip-suggestions/:petitionId" element={<TripSuggestionBoardScreen />} />
+        <Route path="/petitions/add-member/:petitionId" element={<AddMemberPetitionScreen />} />
+        <Route path="/petitions/money-back/:petitionId" element={<MoneyBackPetitionScreen />} />
+        <Route path="/lists" element={<ListsHomeScreen />} />
+        <Route path="/lists/:categoryId" element={<ListCategoryScreen />} />
+        <Route path="/lists/:categoryId/:branchId" element={<ListBranchScreen />} />
         <Route path="*" element={<Navigate to={currentUser ? '/trips' : '/login'} replace />} />
       </Routes>
       {currentUser && <DPadNav />}

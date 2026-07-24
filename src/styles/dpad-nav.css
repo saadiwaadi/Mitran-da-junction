@@ -84,4 +84,19 @@
   color: var(--color-teal);
   font-family: var(--font-pixel);
   font-size: 14px;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 3px 0 0 var(--color-bg-inset);
+  transition: transform 60ms steps(2), box-shadow 60ms steps(2), color 100ms, background 100ms;
+}
+
+.dpad-center:active {
+  transform: translateY(3px);
+  box-shadow: none;
+}
+
+.dpad-center.is-active {
+  background: var(--color-teal);
+  color: var(--color-bg);
+  border-color: var(--color-teal-dark);
 }

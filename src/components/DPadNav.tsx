@@ -1,11 +1,11 @@
 import { NavLink } from 'react-router-dom'
 import '../styles/dpad-nav.css'
 
-// A literal D-pad cross layout: 3 live destinations on the up/left/right
-// arms (there are exactly three built screens to reach — Trips, Balances,
-// Settlements) and a 'down' arm reserved and disabled for future sections
-// (Lists, Petitions) rather than faked. Center cell is decorative, matching
-// a real D-pad's pivot.
+// A literal D-pad cross layout: 4 live destinations on the up/left/right/
+// down arms (Trips, Balances, Settlements, Petitions). The center pivot —
+// where a real D-pad's Select/Start cluster would sit — is the secondary
+// access point for Lists, since all four arms are now spoken for and Lists
+// doesn't need the same one-tap prominence as the other four.
 export function DPadNav() {
   return (
     <nav className="dpad-nav-bar" aria-label="Main navigation">
@@ -24,9 +24,9 @@ export function DPadNav() {
           <span className="dpad-glyph" aria-hidden="true">◀</span>
           <span>BAL</span>
         </NavLink>
-        <div className="dpad-center" aria-hidden="true">
+        <NavLink to="/lists" className={({ isActive }) => `dpad-center${isActive ? ' is-active' : ''}`} title="Lists" aria-label="Lists">
           M
-        </div>
+        </NavLink>
         <NavLink
           to="/settlements"
           className={({ isActive }) => `dpad-arm dpad-arm--right${isActive ? ' is-active' : ''}`}
@@ -34,10 +34,13 @@ export function DPadNav() {
           <span className="dpad-glyph" aria-hidden="true">▶</span>
           <span>SETL</span>
         </NavLink>
-        <span className="dpad-arm dpad-arm--down" aria-disabled="true" title="Coming soon">
+        <NavLink
+          to="/petitions"
+          className={({ isActive }) => `dpad-arm dpad-arm--down${isActive ? ' is-active' : ''}`}
+        >
           <span className="dpad-glyph" aria-hidden="true">▼</span>
-          <span>SOON</span>
-        </span>
+          <span>PETN</span>
+        </NavLink>
       </div>
     </nav>
   )
