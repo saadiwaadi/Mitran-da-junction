@@ -9,8 +9,8 @@ import {
   removeParticipant,
   removeSponsorship,
   updateParticipantOverride,
-} from '../services/chipas'
-import { listSettlementsForSource, settleChipaShare } from '../services/settlements'
+} from '../services/kharchas'
+import { listSettlementsForSource, settleKharchaShare } from '../services/settlements'
 import { useAuth } from '../lib/authContext'
 import { runAction } from '../lib/runAction'
 import { confirmAction } from '../lib/confirm'
@@ -20,7 +20,7 @@ import { PixelButton } from '../components/PixelButton'
 import { PixelNumberField } from '../components/PixelNumberField'
 import { FieldError } from '../components/FieldError'
 import { inputStyle, labelStyle } from '../styles/formStyles'
-import type { Chipa, ChipaParticipant, OverrideType } from '../types/db'
+import type { Kharcha, KharchaParticipant, OverrideType } from '../types/db'
 
 const OVERRIDE_LABEL: Record<OverrideType, string> = {
   none: 'EVEN SPLIT',
@@ -42,14 +42,22 @@ function parsePositiveAmount(raw: string): number | null {
   return n
 }
 
-export function ChipaDetailScreen() {
-  const { chipaId } = useParams<{ tripId: string; chipaId: string }>()
+export function KharchaDetailScreen() {
+  const { kharchaId } = useParams<{ tripId: string; kharchaId: string }>()
   const { currentUser } = useAuth()
-  const chipa = useLiveQuery(() => (chipaId ? db.chipas.get(chipaId) : undefined), [chipaId])
-  const members = useLiveQuery(() => db.profiles.where('status').equals('active').toArray(), []) ?? []
+  const kharcha = useLiveQuery(() => (kharchaId ? db.kharchas.get(kharchaId) : undefined), [kharchaId])
+  const members = useLiveQuery(async () => {
+    if (!kharchaId) return []
+    const k = await db.kharchas.get(kharchaId)
+    if (!k) return []
+    const relations = await db.trip_members.where('trip_id').equals(k.trip_id).toArray()
+    const userIds = relations.map((r) => r.user_id)
+    if (userIds.length === 0) return []
+    return db.profiles.where('id').anyOf(userIds).toArray()
+  }, [kharchaId]) ?? []
   const participants =
-    useLiveQuery(() => (chipaId ? db.chipa_participants.where('chipa_id').equals(chipaId).toArray() : []), [chipaId]) ?? []
-  const payers = useLiveQuery(() => (chipaId ? listPayers(chipaId) : []), [chipaId]) ?? []
+    useLiveQuery(() => (kharchaId ? db.kharcha_participants.where('kharcha_id').equals(kharchaId).toArray() : []), [kharchaId]) ?? []
+  const payers = useLiveQuery(() => (kharchaId ? listPayers(kharchaId) : []), [kharchaId]) ?? []
 
   const memberName = (id: string) => members.find((m) => m.id === id)?.display_name ?? 'Unknown member'
 
@@ -63,7 +71,7 @@ export function ChipaDetailScreen() {
   const availableToAdd = members.filter((m) => !participantMemberIds.has(m.id))
 
   async function handleAddParticipant() {
-    if (!chipaId || !addingMemberId) return
+    if (!kharchaId || !addingMemberId) return
     let overrideValue: number | undefined
     if (addingOverride === 'partial') {
       const parsed = parsePositiveAmount(addingValue)
@@ -76,7 +84,7 @@ export function ChipaDetailScreen() {
     setAddValueError(undefined)
     setAddingParticipant(true)
     try {
-      await runAction(() => addParticipant(chipaId, addingMemberId, addingOverride, overrideValue), {
+      await runAction(() => addParticipant(kharchaId, addingMemberId, addingOverride, overrideValue), {
         errorMessage: "Couldn't add that participant. Try again.",
       })
     } catch {
@@ -89,19 +97,19 @@ export function ChipaDetailScreen() {
     setAddingValue('')
   }
 
-  if (chipa === undefined) return null
-  if (chipa === null) return <div className="app-content">Chipa not found.</div>
+  if (kharcha === undefined) return null
+  if (kharcha === null) return <div className="app-content">Kharcha not found.</div>
 
   const totalCollected = participants.reduce((sum, p) => sum + p.final_amount_owed, 0)
-  const absorbedByPayer = Math.round((chipa.total_amount - totalCollected) * 100) / 100
+  const absorbedByPayer = Math.round((kharcha.total_amount - totalCollected) * 100) / 100
 
   return (
     <div className="app-content">
-      <ScreenHeader title={chipa.description || 'Chipa'} back />
+      <ScreenHeader title={kharcha.description || 'Kharcha'} back />
 
       <div className="pixel-panel" style={{ marginBottom: 16 }}>
         <p style={{ margin: 0, fontSize: 26 }}>
-          {chipa.currency} {chipa.total_amount.toFixed(2)}
+          {kharcha.currency} {kharcha.total_amount.toFixed(2)}
         </p>
         <p style={{ margin: '4px 0 0', fontSize: 15, color: 'var(--color-text-dim)' }}>
           Paid by {payers.map((p) => memberName(p.member_id)).join(', ') || 'nobody yet'}
@@ -111,14 +119,14 @@ export function ChipaDetailScreen() {
             margin: '8px 0 0',
             fontFamily: 'var(--font-pixel)',
             fontSize: 9,
-            color: chipa.status === 'split' ? 'var(--color-green)' : 'var(--color-yellow)',
+            color: kharcha.status === 'split' ? 'var(--color-green)' : 'var(--color-yellow)',
           }}
         >
-          {chipa.status.toUpperCase()}
+          {kharcha.status.toUpperCase()}
         </p>
         {absorbedByPayer > 0 && (
           <p style={{ margin: '8px 0 0', fontSize: 14, color: 'var(--color-teal)' }}>
-            {chipa.currency} {absorbedByPayer.toFixed(2)} absorbed by the payer (forgiven, not redistributed)
+            {kharcha.currency} {absorbedByPayer.toFixed(2)} absorbed by the payer (forgiven, not redistributed)
           </p>
         )}
       </div>
@@ -131,10 +139,10 @@ export function ChipaDetailScreen() {
         {participants.map((p) => (
           <ParticipantRow
             key={p.id}
-            chipa={chipa}
+            kharcha={kharcha}
             participant={p}
             memberName={memberName(p.member_id)}
-            currency={chipa.currency}
+            currency={kharcha.currency}
             allParticipants={participants}
             memberNameOf={memberName}
             currentUserId={currentUser?.id}
@@ -192,7 +200,7 @@ export function ChipaDetailScreen() {
 }
 
 function ParticipantRow({
-  chipa,
+  kharcha,
   participant,
   memberName,
   currency,
@@ -200,8 +208,8 @@ function ParticipantRow({
   memberNameOf,
   currentUserId,
 }: {
-  chipa: Chipa
-  participant: ChipaParticipant
+  kharcha: Kharcha
+  participant: KharchaParticipant
   memberName: string
   currency: string
   allParticipants: { id: string; member_id: string }[]
@@ -209,8 +217,8 @@ function ParticipantRow({
   currentUserId?: string
 }) {
   const sponsorships =
-    useLiveQuery(() => db.chipa_sponsorships.where('chipa_participant_id').equals(participant.id).toArray(), [participant.id]) ?? []
-  const existingSettlements = useLiveQuery(() => listSettlementsForSource(chipa.id), [chipa.id]) ?? []
+    useLiveQuery(() => db.kharcha_sponsorships.where('kharcha_participant_id').equals(participant.id).toArray(), [participant.id]) ?? []
+  const existingSettlements = useLiveQuery(() => listSettlementsForSource(kharcha.id), [kharcha.id]) ?? []
   const alreadySettled = existingSettlements.some((s) => s.debtor_id === participant.member_id && s.status !== 'rejected')
 
   const [editingOverride, setEditingOverride] = useState(false)
@@ -254,7 +262,7 @@ function ParticipantRow({
   }
 
   async function handleRemoveParticipant() {
-    const ok = await confirmAction(`Remove ${memberName} from this Chipa? Their shares will be recalculated.`, {
+    const ok = await confirmAction(`Remove ${memberName} from this Kharcha? Their shares will be recalculated.`, {
       confirmLabel: 'Remove',
     })
     if (!ok) return
@@ -267,11 +275,11 @@ function ParticipantRow({
   async function handleSettleShare() {
     setSettling(true)
     try {
-      const created = await runAction(() => settleChipaShare(chipa, participant), {
+      const created = await runAction(() => settleKharchaShare(kharcha, participant), {
         errorMessage: "Couldn't start the settlement. Try again.",
       })
       if (created.length === 0) {
-        notify.info("You're the only payer on this Chipa — nothing to settle.")
+        notify.info("You're the only payer on this Kharcha — nothing to settle.")
         return
       }
       notify.success('Settlement started — waiting on confirmation.')
@@ -453,7 +461,7 @@ function ParticipantRow({
           ) : (
             allParticipants.length <= 1 && (
               <p style={{ fontSize: 13, color: 'var(--color-text-dim)', marginTop: 6 }}>
-                Add more participants to this Chipa before assigning a sponsor — sponsors must already be participants.
+                Add more participants to this Kharcha before assigning a sponsor — sponsors must already be participants.
               </p>
             )
           )}

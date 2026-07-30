@@ -1,18 +1,18 @@
 import { describe, it, expect } from 'vitest'
-import { computeChipaShares, type ChipaShareParticipantInput } from './recalcChipaShares'
+import { computeKharchaShares, type KharchaShareParticipantInput } from './recalcKharchaShares'
 
 function participant(
   id: string,
   member_id: string,
-  override_type: ChipaShareParticipantInput['override_type'],
+  override_type: KharchaShareParticipantInput['override_type'],
   override_value?: number,
-): ChipaShareParticipantInput {
+): KharchaShareParticipantInput {
   return { id, member_id, override_type, override_value }
 }
 
-describe('computeChipaShares', () => {
+describe('computeKharchaShares', () => {
   it('splits evenly with no overrides', () => {
-    const shares = computeChipaShares({
+    const shares = computeKharchaShares({
       totalAmount: 300,
       participants: [participant('p1', 'saad', 'none'), participant('p2', 'ali', 'none'), participant('p3', 'zain', 'none')],
       sponsorships: [],
@@ -29,7 +29,7 @@ describe('computeChipaShares', () => {
     // participant owes 0. Collected total = 200, leaving 100 short of the
     // 300 the payer laid out — that shortfall is the payer's absorption,
     // not something clawed back from the other two.
-    const shares = computeChipaShares({
+    const shares = computeKharchaShares({
       totalAmount: 300,
       participants: [
         participant('p1', 'saad', 'none'),
@@ -46,7 +46,7 @@ describe('computeChipaShares', () => {
   })
 
   it('applies partial overrides before computing the even share for the rest', () => {
-    const shares = computeChipaShares({
+    const shares = computeKharchaShares({
       totalAmount: 300,
       participants: [
         participant('p1', 'saad', 'none'),
@@ -62,7 +62,7 @@ describe('computeChipaShares', () => {
   })
 
   it('splits a sponsored forgiveness evenly across sponsors by default', () => {
-    const shares = computeChipaShares({
+    const shares = computeKharchaShares({
       totalAmount: 300,
       participants: [
         participant('p1', 'saad', 'none'),
@@ -70,8 +70,8 @@ describe('computeChipaShares', () => {
         participant('p3', 'zain', 'let_off'),
       ],
       sponsorships: [
-        { chipa_participant_id: 'p3', sponsor_id: 'saad', sponsor_amount: undefined },
-        { chipa_participant_id: 'p3', sponsor_id: 'ali', sponsor_amount: undefined },
+        { kharcha_participant_id: 'p3', sponsor_id: 'saad', sponsor_amount: undefined },
+        { kharcha_participant_id: 'p3', sponsor_id: 'ali', sponsor_amount: undefined },
       ],
     })
     // even_share = 100 (same denominator as the no-sponsor case). Sponsors
@@ -82,7 +82,7 @@ describe('computeChipaShares', () => {
   })
 
   it('honors custom uneven sponsor amounts', () => {
-    const shares = computeChipaShares({
+    const shares = computeKharchaShares({
       totalAmount: 300,
       participants: [
         participant('p1', 'saad', 'none'),
@@ -90,8 +90,8 @@ describe('computeChipaShares', () => {
         participant('p3', 'zain', 'let_off'),
       ],
       sponsorships: [
-        { chipa_participant_id: 'p3', sponsor_id: 'saad', sponsor_amount: 70 },
-        { chipa_participant_id: 'p3', sponsor_id: 'ali', sponsor_amount: 30 },
+        { kharcha_participant_id: 'p3', sponsor_id: 'saad', sponsor_amount: 70 },
+        { kharcha_participant_id: 'p3', sponsor_id: 'ali', sponsor_amount: 30 },
       ],
     })
     expect(shares.get('p1')).toBe(170)
@@ -99,25 +99,25 @@ describe('computeChipaShares', () => {
     expect(shares.get('p3')).toBe(0)
   })
 
-  it('ignores a sponsorship from someone who is not a chipa_participant (documented scope limit)', () => {
-    const shares = computeChipaShares({
+  it('ignores a sponsorship from someone who is not a kharcha_participant (documented scope limit)', () => {
+    const shares = computeKharchaShares({
       totalAmount: 300,
       participants: [
         participant('p1', 'saad', 'none'),
         participant('p2', 'ali', 'none'),
         participant('p3', 'zain', 'let_off'),
       ],
-      sponsorships: [{ chipa_participant_id: 'p3', sponsor_id: 'outsider', sponsor_amount: undefined }],
+      sponsorships: [{ kharcha_participant_id: 'p3', sponsor_id: 'outsider', sponsor_amount: undefined }],
     })
     // outsider isn't in `participants`, so the sponsorship silently matches
-    // nothing — same as the SQL's join on chipa_participants.member_id.
+    // nothing — same as the SQL's join on kharcha_participants.member_id.
     expect(shares.get('p1')).toBe(100)
     expect(shares.get('p2')).toBe(100)
     expect(shares.get('p3')).toBe(0)
   })
 
   it('treats a treat override the same as let_off', () => {
-    const shares = computeChipaShares({
+    const shares = computeKharchaShares({
       totalAmount: 90,
       participants: [participant('p1', 'saad', 'none'), participant('p2', 'ali', 'none'), participant('p3', 'zain', 'treat')],
       sponsorships: [],
@@ -128,7 +128,7 @@ describe('computeChipaShares', () => {
   })
 
   it('rounds the even share to 2 decimals like the numeric(12,2) Postgres column', () => {
-    const shares = computeChipaShares({
+    const shares = computeKharchaShares({
       totalAmount: 100,
       participants: [participant('p1', 'saad', 'none'), participant('p2', 'ali', 'none'), participant('p3', 'zain', 'none')],
       sponsorships: [],

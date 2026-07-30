@@ -1,8 +1,8 @@
 import { db } from './db'
-import type { ChipaParticipant, ChipaSponsorship, OverrideType } from '../types/db'
+import type { KharchaParticipant, KharchaSponsorship, OverrideType } from '../types/db'
 
-// Client-side mirror of supabase/migrations/0014_functions_recalculate_shares.sql
-// (public.recalculate_chipa_shares). This is the interim source of truth for
+// Client-side mirror of supabase/migrations/0021_rename_chipa_to_kharcha.sql
+// (public.recalculate_kharcha_shares). This is the interim source of truth for
 // final_amount_owed until Supabase sync is live — it MUST match the SQL
 // logic exactly, including the numeric(12,2) rounding the Postgres function
 // gets for free from its variable typmods.
@@ -20,27 +20,27 @@ function round2(value: number): number {
   return Math.round((value + Number.EPSILON) * 100) / 100
 }
 
-export interface ChipaShareParticipantInput {
+export interface KharchaShareParticipantInput {
   id: string
   member_id: string
   override_type: OverrideType
   override_value?: number
 }
 
-export interface ChipaShareSponsorshipInput {
-  chipa_participant_id: string
+export interface KharchaShareSponsorshipInput {
+  kharcha_participant_id: string
   sponsor_id: string
   sponsor_amount?: number
 }
 
-export interface ChipaShareInput {
+export interface KharchaShareInput {
   totalAmount: number
-  participants: ChipaShareParticipantInput[]
-  sponsorships: ChipaShareSponsorshipInput[]
+  participants: KharchaShareParticipantInput[]
+  sponsorships: KharchaShareSponsorshipInput[]
 }
 
 /** Pure function: participant.id -> final_amount_owed. No I/O, fully testable. */
-export function computeChipaShares(input: ChipaShareInput): Map<string, number> {
+export function computeKharchaShares(input: KharchaShareInput): Map<string, number> {
   const { totalAmount, participants, sponsorships } = input
 
   let partialSum = 0
@@ -77,7 +77,7 @@ export function computeChipaShares(input: ChipaShareInput): Map<string, number> 
 
   const forgiven = participants.filter((p) => p.override_type === 'treat' || p.override_type === 'let_off')
   for (const rec of forgiven) {
-    const sponsorsForRec = sponsorships.filter((s) => s.chipa_participant_id === rec.id)
+    const sponsorsForRec = sponsorships.filter((s) => s.kharcha_participant_id === rec.id)
     const sponsorCount = sponsorsForRec.length
     if (sponsorCount === 0) continue
 
@@ -85,8 +85,8 @@ export function computeChipaShares(input: ChipaShareInput): Map<string, number> 
       const sharePerSponsor = round2(
         sponsorRec.sponsor_amount != null ? sponsorRec.sponsor_amount : evenShare / sponsorCount,
       )
-      // Mirrors the SQL join on chipa_participants.member_id = sponsor_id
-      // (Known Gotchas §5 item 7) — NOT chipa_participants.id.
+      // Mirrors the SQL join on kharcha_participants.member_id = sponsor_id
+      // (Known Gotchas §5 item 7) — NOT kharcha_participants.id.
       const sponsorParticipant = participants.find((p) => p.member_id === sponsorRec.sponsor_id)
       if (!sponsorParticipant) continue
       const current = result.get(sponsorParticipant.id) ?? 0
@@ -97,31 +97,31 @@ export function computeChipaShares(input: ChipaShareInput): Map<string, number> 
   return result
 }
 
-/** I/O wrapper: reads the Chipa's participants/sponsorships from Dexie, recomputes, writes back. */
-export async function recalculateChipaShares(chipaId: string): Promise<void> {
-  const chipa = await db.chipas.get(chipaId)
-  if (!chipa) return
+/** I/O wrapper: reads the Kharcha's participants/sponsorships from Dexie, recomputes, writes back. */
+export async function recalculateKharchaShares(kharchaId: string): Promise<void> {
+  const kharcha = await db.kharchas.get(kharchaId)
+  if (!kharcha) return
 
-  const participants: ChipaParticipant[] = await db.chipa_participants.where('chipa_id').equals(chipaId).toArray()
+  const participants: KharchaParticipant[] = await db.kharcha_participants.where('kharcha_id').equals(kharchaId).toArray()
   if (participants.length === 0) return
 
   const participantIds = participants.map((p) => p.id)
-  const sponsorships: ChipaSponsorship[] = await db.chipa_sponsorships
-    .where('chipa_participant_id')
+  const sponsorships: KharchaSponsorship[] = await db.kharcha_sponsorships
+    .where('kharcha_participant_id')
     .anyOf(participantIds)
     .toArray()
 
-  const shares = computeChipaShares({
-    totalAmount: chipa.total_amount,
+  const shares = computeKharchaShares({
+    totalAmount: kharcha.total_amount,
     participants,
     sponsorships,
   })
 
-  await db.transaction('rw', db.chipa_participants, async () => {
+  await db.transaction('rw', db.kharcha_participants, async () => {
     for (const p of participants) {
       const finalAmount = shares.get(p.id) ?? 0
       if (finalAmount !== p.final_amount_owed) {
-        await db.chipa_participants.update(p.id, { final_amount_owed: finalAmount })
+        await db.kharcha_participants.update(p.id, { final_amount_owed: finalAmount })
       }
     }
   })
