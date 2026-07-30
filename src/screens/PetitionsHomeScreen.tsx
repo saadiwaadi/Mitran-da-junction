@@ -9,6 +9,7 @@ import {
   createTripSuggestion,
   listAddMemberPetitions,
   listTripSuggestions,
+  listPetitionsForGroup,
 } from '../services/petitions'
 import {
   createMoneyBackPetition,
@@ -23,16 +24,18 @@ import { PixelNumberField } from '../components/PixelNumberField'
 import { FieldError } from '../components/FieldError'
 import { inputStyle, labelStyle } from '../styles/formStyles'
 
-type Tab = 'trip_suggestion' | 'add_member' | 'money_back'
+type Tab = 'trip_suggestion' | 'add_member' | 'money_back' | 'group_proposals'
 
 const TAB_LABEL: Record<Tab, string> = {
   trip_suggestion: 'Trip Ideas',
   add_member: 'Add Member',
   money_back: 'Money Back',
+  group_proposals: 'Group Votes',
 }
 
 export function PetitionsHomeScreen() {
   const [tab, setTab] = useState<Tab>('trip_suggestion')
+  const { activeGroupId } = useAuth()
 
   return (
     <div className="app-content">
@@ -46,16 +49,26 @@ export function PetitionsHomeScreen() {
         ))}
       </div>
 
-      {tab === 'trip_suggestion' && <TripSuggestionTab />}
-      {tab === 'add_member' && <AddMemberTab />}
-      {tab === 'money_back' && <MoneyBackTab />}
+      {!activeGroupId && (
+        <div className="pixel-panel" style={{ textAlign: 'center' }}>
+          <p style={{ color: 'var(--color-text-dim)' }}>Please select or create a group to view petitions.</p>
+        </div>
+      )}
+
+      {activeGroupId && tab === 'trip_suggestion' && <TripSuggestionTab />}
+      {activeGroupId && tab === 'add_member' && <AddMemberTab />}
+      {activeGroupId && tab === 'money_back' && <MoneyBackTab />}
+      {activeGroupId && tab === 'group_proposals' && <GroupProposalsTab />}
     </div>
   )
 }
 
 function TripSuggestionTab() {
-  const { currentUser } = useAuth()
-  const petitions = useLiveQuery(() => listTripSuggestions(), [])
+  const { currentUser, activeGroupId } = useAuth()
+  const petitions = useLiveQuery(
+    () => (activeGroupId ? listTripSuggestions(activeGroupId) : Promise.resolve([])),
+    [activeGroupId],
+  )
   const [showForm, setShowForm] = useState(false)
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
@@ -67,12 +80,18 @@ function TripSuggestionTab() {
       setTitleError('Give the trip idea a title.')
       return
     }
-    if (!currentUser) return
+    if (!currentUser || !activeGroupId) return
     setTitleError(undefined)
     setSaving(true)
     try {
       await runAction(
-        () => createTripSuggestion({ title: title.trim(), description: description.trim() || undefined, raised_by: currentUser.id }),
+        () =>
+          createTripSuggestion({
+            group_id: activeGroupId,
+            title: title.trim(),
+            description: description.trim() || undefined,
+            raised_by: currentUser.id,
+          }),
         { errorMessage: "Couldn't post that trip idea. Try again." },
       )
     } catch {
@@ -118,6 +137,40 @@ function TripSuggestionTab() {
             </div>
           </Link>
         ))}
+      </div>
+    </div>
+  )
+}
+
+function GroupProposalsTab() {
+  const { activeGroupId } = useAuth()
+  const petitions = useLiveQuery(
+    () => (activeGroupId ? listPetitionsForGroup(activeGroupId) : Promise.resolve([])),
+    [activeGroupId],
+  ) ?? []
+
+  const groupPetitions = petitions.filter((p) => p.type === 'member_add' || p.type === 'governance_change')
+
+  return (
+    <div>
+      {groupPetitions.length === 0 && (
+        <p style={{ color: 'var(--color-text-dim)' }}>No group voting proposals yet.</p>
+      )}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+        {groupPetitions.map((p) => {
+          const path = p.type === 'member_add' ? `member-add/${p.id}` : `governance-change/${p.id}`
+          return (
+            <Link key={p.id} to={`/petitions/${path}`} style={{ textDecoration: 'none', color: 'inherit' }}>
+              <div className="pixel-panel">
+                <h2 style={{ marginBottom: 4 }}>{p.title}</h2>
+                <p style={{ margin: '0 0 6px', color: 'var(--color-text-dim)', fontSize: 14 }}>
+                  Type: {p.type.replace('_', ' ').toUpperCase()}
+                </p>
+                <StatusBadge status={p.status} />
+              </div>
+            </Link>
+          )
+        })}
       </div>
     </div>
   )

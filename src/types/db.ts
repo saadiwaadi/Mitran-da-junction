@@ -12,57 +12,61 @@ export interface Profile {
   status: MemberStatus
   must_change_password: boolean
   theme_preference: ThemePreference
+  friend_code: string
   created_at: string
 }
 
 export interface Trip {
   id: string
+  group_id: string
   name: string
   description?: string
   trip_date?: string
+  duration?: number
   created_by: string
   created_at: string
 }
 
-export type ChipaStatus = 'unsplit' | 'split'
+export type KharchaStatus = 'unsplit' | 'split'
 
-export interface Chipa {
+export interface Kharcha {
   id: string
+  group_id: string
   trip_id: string
   description?: string
   total_amount: number
   currency: string
-  status: ChipaStatus
+  status: KharchaStatus
   created_by: string
   created_at: string
   updated_at: string
 }
 
-export interface ChipaPayer {
+export interface KharchaPayer {
   id: string
-  chipa_id: string
+  kharcha_id: string
   member_id: string
 }
 
 export type OverrideType = 'none' | 'let_off' | 'partial' | 'treat'
 
-export interface ChipaParticipant {
+export interface KharchaParticipant {
   id: string
-  chipa_id: string
+  kharcha_id: string
   member_id: string
   override_type: OverrideType
   override_value?: number
   final_amount_owed: number
 }
 
-export interface ChipaSponsorship {
+export interface KharchaSponsorship {
   id: string
-  chipa_participant_id: string
+  kharcha_participant_id: string
   sponsor_id: string
   sponsor_amount?: number
 }
 
-export type SettlementSourceType = 'chipa' | 'money_back_petition'
+export type SettlementSourceType = 'kharcha' | 'money_back_petition'
 export type SettlementStatus = 'pending' | 'accepted' | 'rejected' | 'auto_accepted'
 
 export interface Settlement {
@@ -79,10 +83,11 @@ export interface Settlement {
   resolved_at?: string
 }
 
-export type PetitionType = 'trip_suggestion' | 'add_member' | 'money_back'
+export type PetitionType = 'trip_suggestion' | 'add_member' | 'money_back' | 'member_add' | 'governance_change'
 
 export interface Petition {
   id: string
+  group_id: string
   type: PetitionType
   raised_by: string
   title: string
@@ -165,6 +170,7 @@ export interface ClanVote {
 
 export interface ListCategory {
   id: string
+  group_id: string
   name: string
   created_by: string
   created_at: string
@@ -210,4 +216,46 @@ export interface AvatarSprite {
   claimed_by?: string
   is_locked: boolean
   claimed_at?: string
+}
+
+// Groups and Governance types
+export interface Group {
+  id: string
+  name: string
+  governance_type: 'dictatorship' | 'democracy'
+  founder_id: string
+  vote_threshold?: number
+  created_at: string
+}
+
+export interface GroupMember {
+  group_id: string
+  user_id: string
+  role: 'founder' | 'admin' | 'member'
+  joined_at: string
+}
+
+export interface TripMember {
+  trip_id: string
+  user_id: string
+  created_at: string
+}
+
+export interface ListCategoryMember {
+  category_id: string
+  user_id: string
+  created_at: string
+}
+
+export interface MemberAddPetition {
+  petition_id: string
+  nominee_id: string
+  votes_required: number
+}
+
+export interface GovernanceChangePetition {
+  petition_id: string
+  new_governance_type: 'dictatorship' | 'democracy'
+  new_vote_threshold?: number
+  votes_required: number
 }
