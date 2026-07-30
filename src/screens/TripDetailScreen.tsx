@@ -7,15 +7,15 @@ import { PixelButton } from '../components/PixelButton'
 export function TripDetailScreen() {
   const { tripId } = useParams<{ tripId: string }>()
   const trip = useLiveQuery(() => (tripId ? db.trips.get(tripId) : undefined), [tripId])
-  const chipas = useLiveQuery(
-    () => (tripId ? db.chipas.where('trip_id').equals(tripId).toArray() : []),
+  const kharchas = useLiveQuery(
+    () => (tripId ? db.kharchas.where('trip_id').equals(tripId).toArray() : []),
     [tripId],
   )
 
   if (trip === undefined) return null
   if (trip === null) return <div className="app-content">Trip not found.</div>
 
-  const sorted = [...(chipas ?? [])].sort((a, b) => b.created_at.localeCompare(a.created_at))
+  const sorted = [...(kharchas ?? [])].sort((a, b) => b.created_at.localeCompare(a.created_at))
 
   return (
     <div className="app-content">
@@ -23,26 +23,26 @@ export function TripDetailScreen() {
         title={trip.name}
         back
         action={
-          <Link to={`/trips/${trip.id}/chipas/new`}>
-            <PixelButton small>+ Chipa</PixelButton>
+          <Link to={`/trips/${trip.id}/kharchas/new`}>
+            <PixelButton small>+ Kharcha</PixelButton>
           </Link>
         }
       />
       {trip.description && <p style={{ color: 'var(--color-text-dim)' }}>{trip.description}</p>}
 
       {sorted.length === 0 && (
-        <p style={{ color: 'var(--color-text-dim)' }}>No Chipas logged yet for this trip.</p>
+        <p style={{ color: 'var(--color-text-dim)' }}>No Kharchas logged yet for this trip.</p>
       )}
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-        {sorted.map((chipa) => (
+        {sorted.map((kharcha) => (
           <Link
-            key={chipa.id}
-            to={`/trips/${trip.id}/chipas/${chipa.id}`}
+            key={kharcha.id}
+            to={`/trips/${trip.id}/kharchas/${kharcha.id}`}
             style={{ textDecoration: 'none', color: 'inherit' }}
           >
-            <ChipaSummaryCard chipaId={chipa.id} description={chipa.description} totalAmount={chipa.total_amount}
-              currency={chipa.currency} status={chipa.status} />
+            <KharchaSummaryCard kharchaId={kharcha.id} description={kharcha.description} totalAmount={kharcha.total_amount}
+              currency={kharcha.currency} status={kharcha.status} />
           </Link>
         ))}
       </div>
@@ -50,22 +50,22 @@ export function TripDetailScreen() {
   )
 }
 
-function ChipaSummaryCard({
-  chipaId,
+function KharchaSummaryCard({
+  kharchaId,
   description,
   totalAmount,
   currency,
   status,
 }: {
-  chipaId: string
+  kharchaId: string
   description?: string
   totalAmount: number
   currency: string
   status: string
 }) {
   const participants = useLiveQuery(
-    () => db.chipa_participants.where('chipa_id').equals(chipaId).toArray(),
-    [chipaId],
+    () => db.kharcha_participants.where('kharcha_id').equals(kharchaId).toArray(),
+    [kharchaId],
   )
   const forgivenCount = (participants ?? []).filter(
     (p) => p.override_type === 'let_off' || p.override_type === 'treat',
@@ -74,7 +74,7 @@ function ChipaSummaryCard({
   return (
     <div className="pixel-panel">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-        <h2 style={{ marginBottom: 4 }}>{description || 'Untitled Chipa'}</h2>
+        <h2 style={{ marginBottom: 4 }}>{description || 'Untitled Kharcha'}</h2>
         <span
           style={{
             fontFamily: 'var(--font-pixel)',

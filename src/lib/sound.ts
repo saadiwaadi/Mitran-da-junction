@@ -48,7 +48,7 @@ function tone(freq: number, startAt: number, duration: number, type: OscillatorT
   osc.stop(startAt + duration)
 }
 
-/** Soft blip for a routine confirmed action (Chipa created, vote cast, avatar claimed, settlement accepted). */
+/** Soft blip for a routine confirmed action (Kharcha created, vote cast, avatar claimed, settlement accepted). */
 export function playActionBlip(): void {
   if (!getSoundEnabled()) return
   const audioCtx = getContext()

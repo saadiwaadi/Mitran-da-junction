@@ -2,7 +2,7 @@
 // 0019_resolve_clan_vote_threshold.sql (and the analogous check in the
 // check-add-member-votes Edge Function), plus the deadline check in
 // 0020_resolve_clan_vote_deadline.sql. Kept as pure functions so they can
-// be tested the same way computeChipaShares is — no Dexie/I-O here.
+// be tested the same way computeKharchaShares is — no Dexie/I-O here.
 //
 // Deliberately split "who won" from "did the deadline pass" into two
 // separate functions that never call each other. This mirrors the

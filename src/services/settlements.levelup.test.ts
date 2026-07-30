@@ -6,8 +6,8 @@ import type { Settlement } from '../types/db'
 function settlement(id: string, debtor: string, creditor: string, status: Settlement['status']): Settlement {
   return {
     id,
-    source_type: 'chipa',
-    source_id: 'chipa-x',
+    source_type: 'kharcha',
+    source_id: 'kharcha-x',
     debtor_id: debtor,
     creditor_id: creditor,
     amount: 50,

@@ -6,9 +6,10 @@ import type { AddMemberPetition, Petition, PetitionVote, TripSuggestionMemberSta
 
 // ---------- Trip Suggestion: ungated live RSVP board ----------
 
-export async function createTripSuggestion(input: { title: string; description?: string; raised_by: string }): Promise<Petition> {
+export async function createTripSuggestion(input: { group_id: string; title: string; description?: string; raised_by: string }): Promise<Petition> {
   const petition: Petition = {
     id: newId(),
+    group_id: input.group_id,
     type: 'trip_suggestion',
     raised_by: input.raised_by,
     title: input.title,
@@ -21,8 +22,13 @@ export async function createTripSuggestion(input: { title: string; description?:
   return petition
 }
 
-export async function listTripSuggestions(): Promise<Petition[]> {
-  const rows = await db.petitions.where('type').equals('trip_suggestion').toArray()
+export async function listTripSuggestions(groupId: string): Promise<Petition[]> {
+  const rows = await db.petitions.where('group_id').equals(groupId).and((p) => p.type === 'trip_suggestion').toArray()
+  return rows.sort((a, b) => b.created_at.localeCompare(a.created_at))
+}
+
+export async function listPetitionsForGroup(groupId: string): Promise<Petition[]> {
+  const rows = await db.petitions.where('group_id').equals(groupId).toArray()
   return rows.sort((a, b) => b.created_at.localeCompare(a.created_at))
 }
 
@@ -68,6 +74,7 @@ export async function createAddMemberPetition(input: {
 
   const petition: Petition = {
     id: newId(),
+    group_id: 'd0000000-0000-0000-0000-000000000001',
     type: 'add_member',
     raised_by: input.raised_by,
     title: `Nominate ${name}`,

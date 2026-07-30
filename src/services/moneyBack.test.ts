@@ -129,6 +129,7 @@ describe('moneyBack service', () => {
         status: 'active' as const,
         must_change_password: false,
         theme_preference: 'dark' as const,
+        friend_code: `extra-${i}`,
         created_at: new Date().toISOString(),
       })),
     )

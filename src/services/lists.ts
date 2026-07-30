@@ -7,18 +7,45 @@ import type { ListBranch, ListBranchMode, ListCategory, ListItem, ListItemRating
 // Item. Nothing here special-cases "Places" or "Movies"; those fall out of
 // a user creating a category with that name, same as any other.
 
-export async function createListCategory(name: string, createdBy: string): Promise<ListCategory> {
-  const trimmed = name.trim()
+export async function createListCategory(input: {
+  group_id: string
+  name: string
+  created_by: string
+  member_ids: string[]
+}): Promise<ListCategory> {
+  const trimmed = input.name.trim()
   if (!trimmed) throw new Error('Give the category a name.')
-  const category: ListCategory = { id: newId(), name: trimmed, created_by: createdBy, created_at: nowIso() }
-  await db.list_categories.add(category)
+  const category: ListCategory = {
+    id: newId(),
+    group_id: input.group_id,
+    name: trimmed,
+    created_by: input.created_by,
+    created_at: nowIso(),
+  }
+
+  await db.transaction('rw', [db.list_categories, db.list_category_members], async () => {
+    await db.list_categories.add(category)
+    for (const memberId of input.member_ids) {
+      await db.list_category_members.add({
+        category_id: category.id,
+        user_id: memberId,
+        created_at: nowIso(),
+      })
+    }
+  })
+
   notify.saving()
   return category
 }
 
-export async function listCategories(): Promise<ListCategory[]> {
-  const rows = await db.list_categories.toArray()
+export async function listCategories(groupId: string): Promise<ListCategory[]> {
+  const rows = await db.list_categories.where('group_id').equals(groupId).toArray()
   return rows.sort((a, b) => a.name.localeCompare(b.name))
+}
+
+export async function listCategoryMembers(categoryId: string): Promise<string[]> {
+  const relations = await db.list_category_members.where('category_id').equals(categoryId).toArray()
+  return relations.map((r) => r.user_id)
 }
 
 export async function getListCategory(id: string): Promise<ListCategory | undefined> {

@@ -11,7 +11,7 @@ export interface MemberBalanceRow {
  * (supabase/migrations/0015_view_member_balances.sql): sums 'accepted' and
  * 'auto_accepted' settlements per directed (debtor, creditor) pair. This is
  * the single source of truth for "who owes whom" — screens must read
- * through this, never sum Chipas or settlements themselves.
+ * through this, never sum Kharchas or settlements themselves.
  */
 export async function getMemberBalances(): Promise<MemberBalanceRow[]> {
   const settlements = await db.settlements

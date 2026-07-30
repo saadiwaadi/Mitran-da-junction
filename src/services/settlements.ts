@@ -1,7 +1,7 @@
 import { db, newId, nowIso } from '../lib/db'
 import { notify } from '../lib/notify'
-import { listPayers } from './chipas'
-import type { Chipa, ChipaParticipant, Settlement } from '../types/db'
+import { listPayers } from './kharchas'
+import type { Kharcha, KharchaParticipant, Settlement } from '../types/db'
 
 const SETTLEMENT_DEADLINE_HOURS = 48
 
@@ -35,14 +35,14 @@ export async function createSettlement(input: {
 }
 
 /**
- * Settles a participant's final_amount_owed on a Chipa. Per the checkpoint:
+ * Settles a participant's final_amount_owed on a Kharcha. Per the checkpoint:
  * "When debtors repay, each debtor's payment splits evenly across all
- * payers of that Chipa" — so this creates one pending settlement per payer,
+ * payers of that Kharcha" — so this creates one pending settlement per payer,
  * not one lump settlement, since settlements.source_id must trace back to
- * this specific Chipa.
+ * this specific Kharcha.
  */
-export async function settleChipaShare(chipa: Chipa, participant: ChipaParticipant): Promise<Settlement[]> {
-  const payers = await listPayers(chipa.id)
+export async function settleKharchaShare(kharcha: Kharcha, participant: KharchaParticipant): Promise<Settlement[]> {
+  const payers = await listPayers(kharcha.id)
   if (payers.length === 0 || participant.final_amount_owed <= 0) return []
   const perPayer = round2(participant.final_amount_owed / payers.length)
   const settlements: Settlement[] = []
@@ -52,8 +52,8 @@ export async function settleChipaShare(chipa: Chipa, participant: ChipaParticipa
     if (payer.member_id === participant.member_id) continue
     settlements.push(
       await createSettlement({
-        source_type: 'chipa',
-        source_id: chipa.id,
+        source_type: 'kharcha',
+        source_id: kharcha.id,
         debtor_id: participant.member_id,
         creditor_id: payer.member_id,
         amount: perPayer,

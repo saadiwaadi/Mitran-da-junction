@@ -7,7 +7,7 @@
 // Intended shape, once live:
 //   - pushLocalChanges(): walk an outbox of local writes since last sync,
 //     upsert them via `supabase`, per-table, in dependency order (profiles
-//     -> trips -> chipas -> chipa_payers/participants -> ... ).
+//     -> trips -> kharchas -> kharcha_payers/participants -> ... ).
 //   - pullRemoteChanges(): subscribe to Supabase Realtime per table, apply
 //     incoming rows to Dexie with last-write-wins (no merge logic, per the
 //     checkpoint's deliberately-simple conflict policy).

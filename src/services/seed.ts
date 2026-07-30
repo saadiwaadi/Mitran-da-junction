@@ -2,7 +2,7 @@ import { db, newId, nowIso } from '../lib/db'
 import type { Profile } from '../types/db'
 
 // Fake clan roster so the app has someone to log in as and someone to split
-// Chipas with, until real auth/members exist. Seeded once, on first run.
+// Kharchas with, until real auth/members exist. Seeded once, on first run.
 const FAKE_CLAN: Array<Pick<Profile, 'display_name' | 'is_admin'>> = [
   { display_name: 'Saad', is_admin: true },
   { display_name: 'Ali', is_admin: false },
@@ -29,6 +29,7 @@ export async function ensureSeeded(): Promise<void> {
       status: 'active',
       must_change_password: false,
       theme_preference: 'dark',
+      friend_code: m.display_name.toLowerCase(),
       created_at: nowIso(),
     }))
     await db.profiles.bulkAdd(profiles)

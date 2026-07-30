@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Link } from 'react-router-dom'
+import { db } from '../lib/db'
 import { useAuth } from '../lib/authContext'
 import { runAction } from '../lib/runAction'
 import { createListCategory, listBranchesForCategory, listCategories } from '../services/lists'
@@ -13,12 +14,43 @@ import { FieldError } from '../components/FieldError'
 // category is just a name a member typed in; Archive/Wishlist mode lives
 // on the Branch, one layer down.
 export function ListsHomeScreen() {
-  const { currentUser } = useAuth()
-  const categories = useLiveQuery(() => listCategories(), [])
+  const { currentUser, activeGroupId } = useAuth()
+  const categories = useLiveQuery(
+    () => (activeGroupId ? listCategories(activeGroupId) : Promise.resolve([])),
+    [activeGroupId],
+  )
   const [showForm, setShowForm] = useState(false)
   const [name, setName] = useState('')
   const [nameError, setNameError] = useState<string | undefined>()
   const [saving, setSaving] = useState(false)
+
+  // Participant checklist state
+  const [selectedMembers, setSelectedMembers] = useState<string[]>([])
+
+  const groupMembers = useLiveQuery(async () => {
+    if (!activeGroupId) return []
+    const relations = await db.group_members.where('group_id').equals(activeGroupId).toArray()
+    const userIds = relations.map((r: any) => r.user_id)
+    if (userIds.length === 0) return []
+    return db.profiles.where('id').anyOf(userIds).toArray()
+  }, [activeGroupId]) ?? []
+
+  useEffect(() => {
+    if (currentUser && showForm) {
+      setSelectedMembers([currentUser.id])
+    }
+  }, [showForm, currentUser])
+
+  if (!activeGroupId) {
+    return (
+      <div className="app-content">
+        <ScreenHeader title="Lists" />
+        <div className="pixel-panel" style={{ textAlign: 'center' }}>
+          <p style={{ color: 'var(--color-text-dim)' }}>Please select or create a group to view and create list categories.</p>
+        </div>
+      </div>
+    )
+  }
 
   async function handleCreate() {
     if (!name.trim()) {
@@ -26,18 +58,32 @@ export function ListsHomeScreen() {
       return
     }
     if (!currentUser) return
+    if (selectedMembers.length === 0) {
+      setNameError('Select at least one participant.')
+      return
+    }
     setNameError(undefined)
     setSaving(true)
     try {
-      await runAction(() => createListCategory(name.trim(), currentUser.id), {
-        errorMessage: "Couldn't create that category. Try again.",
-      })
+      await runAction(
+        () =>
+          createListCategory({
+            group_id: activeGroupId!,
+            name: name.trim(),
+            created_by: currentUser.id,
+            member_ids: selectedMembers,
+          }),
+        {
+          errorMessage: "Couldn't create that category. Try again.",
+        },
+      )
     } catch {
       return
     } finally {
       setSaving(false)
     }
     setName('')
+    setSelectedMembers([currentUser.id])
     setShowForm(false)
   }
 
@@ -57,6 +103,28 @@ export function ListsHomeScreen() {
           <h3>New Category</h3>
           <PixelTextField value={name} onChange={setName} placeholder="e.g. Places, Movies, Snacks..." maxLength={40} />
           <FieldError message={nameError} />
+
+          <label style={{ display: 'block', margin: '12px 0 6px', fontSize: 14 }}>Involved Members</label>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 16 }}>
+            {groupMembers.map((m: any) => (
+              <label key={m.id} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 16 }}>
+                <input
+                  type="checkbox"
+                  checked={selectedMembers.includes(m.id)}
+                  disabled={m.id === currentUser?.id}
+                  onChange={(e) => {
+                    if (e.target.checked) {
+                      setSelectedMembers([...selectedMembers, m.id])
+                    } else {
+                      setSelectedMembers(selectedMembers.filter((id) => id !== m.id))
+                    }
+                  }}
+                />
+                {m.display_name} {m.id === currentUser?.id ? '(Creator)' : ''}
+              </label>
+            ))}
+          </div>
+
           <PixelButton block onClick={handleCreate} disabled={saving}>
             {saving ? 'Saving...' : 'Create Category'}
           </PixelButton>

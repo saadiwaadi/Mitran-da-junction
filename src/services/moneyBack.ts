@@ -7,6 +7,7 @@ import type { ClanVote, MoneyBackPetition, Petition, WitnessAction } from '../ty
 const MONEY_BACK_DEADLINE_HOURS = 24
 
 export async function createMoneyBackPetition(input: {
+  group_id?: string
   raised_by: string // the creditor / poster
   debtor_id: string
   amount: number
@@ -18,6 +19,7 @@ export async function createMoneyBackPetition(input: {
 
   const petition: Petition = {
     id: newId(),
+    group_id: input.group_id || 'd0000000-0000-0000-0000-000000000001',
     type: 'money_back',
     raised_by: input.raised_by,
     title: `Money-back claim — ${input.amount.toFixed(2)}`,
