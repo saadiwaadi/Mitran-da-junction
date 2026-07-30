@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mitran Da Junction — Console Mockup</title>
+  <!-- Retro Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --color-bg: #1b1030;
+      --color-bg-panel: #251642;
+      --color-bg-panel-raised: #2f1b54;
+      --color-bg-inset: #0f091c;
+      --color-text: #ffffff;
+      --color-text-dim: #a699c2;
+      --color-yellow: #ffb900;
+      --color-teal: #00f0ff;
+      --color-red: #ff0055;
+      --color-border: #3a2266;
+      --color-border-soft: #4b2c85;
+      --font-pixel: 'Press Start 2P', monospace;
+      --font-retro: 'VT323', monospace;
+      --pixel: 4px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--color-bg);
+      color: var(--color-text);
+      font-family: var(--font-retro);
+      font-size: 18px;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* --- SCANLINE & GLITCH OVERLAYS --- */
+    .scanline-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(
+        rgba(18, 10, 36, 0) 50%, 
+        rgba(0, 0, 0, 0.25) 50%
+      ), linear-gradient(
+        90deg,
+        rgba(255, 0, 0, 0.04),
+        rgba(0, 255, 0, 0.02),
+        rgba(0, 0, 255, 0.04)
+      );
+      background-size: 100% 4px, 3px 100%;
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.85;
+    }
+
+    /* --- PERSISTENT HEADER --- */
+    .persistent-header {
+      height: 56px;
+      background: var(--color-bg-panel);
+      border-bottom: var(--pixel) solid var(--color-border);
+      box-shadow: 0 var(--pixel) 0 0 var(--color-bg-inset);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      z-index: 10;
+    }
+
+    .persistent-header__title {
+      margin: 0;
+      font-family: var(--font-pixel);
+      font-size: clamp(10px, 3.8vw, 15px);
+      color: var(--color-text);
+      text-shadow: 2px 2px 0 var(--color-bg-inset);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+    }
+
+    .persistent-header__title .title-short {
+      display: none;
+    }
+
+    @media (max-width: 420px) {
+      .persistent-header {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+      .persistent-header__title .title-full {
+        display: none;
+      }
+      .persistent-header__title .title-short {
+        display: inline;
+      }
+    }
+
+    .group-switcher-select {
+      background: var(--color-bg-inset);
+      color: var(--color-text);
+      border: 2px solid var(--color-border);
+      font-family: var(--font-pixel);
+      font-size: 10px;
+      padding: 4px;
+      cursor: pointer;
+      max-width: 120px;
+      text-overflow: ellipsis;
+      margin-left: 12px;
+    }
+
+    .header-avatar-container {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 3px solid var(--color-yellow);
+      background: var(--color-bg-inset);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 0 0 var(--color-bg-inset);
+      cursor: pointer;
+      transition: transform 100ms ease, border-color 100ms ease;
+      overflow: hidden;
+    }
+
+    .header-avatar-container:hover {
+      transform: scale(1.05);
+      border-color: var(--color-teal);
+    }
+
+    .header-avatar-image {
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+    }
+
+    /* --- MAIN SCREEN VIEWPORT --- */
+    .screen-viewport {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 32px;
+      background: var(--color-bg);
+    }
+
+    .screen-viewport::-webkit-scrollbar {
+      width: 8px;
+    }
+    .screen-viewport::-webkit-scrollbar-track {
+      background: var(--color-bg-inset);
+    }
+    .screen-viewport::-webkit-scrollbar-thumb {
+      background: var(--color-border);
+      border-radius: 4px;
+    }
+
+    /* --- PANELS / CARD DESIGN --- */
+    .pixel-panel {
+      background: var(--color-bg-panel);
+      border: var(--pixel) solid var(--color-border);
+      box-shadow: 
+        0 var(--pixel) 0 0 var(--color-bg-inset),
+        0 calc(var(--pixel) * -1) 0 0 var(--color-bg-inset),
+        var(--pixel) 0 0 0 var(--color-bg-inset),
+        calc(var(--pixel) * -1) 0 0 0 var(--color-bg-inset);
+      padding: 24px;
+      margin-bottom: 24px;
+      position: relative;
+    }
+
+    .pixel-panel--raised {
+      background: var(--color-bg-panel-raised);
+    }
+
+    /* --- TYPOGRAPHY --- */
+    h1, h2, h3 {
+      font-family: var(--font-pixel);
+      margin-top: 0;
+    }
+    h2 {
+      font-size: 14px;
+      border-bottom: 2px solid var(--color-border);
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+      letter-spacing: 0.5px;
+    }
+
+    .screen-header {
+      font-family: var(--font-pixel);
+      font-size: 18px;
+      color: var(--color-yellow);
+      margin-bottom: 20px;
+      text-shadow: 2px 2px 0 var(--color-bg-inset);
+    }
+
+    /* --- BUTTONS --- */
+    .pixel-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-pixel);
+      font-size: 10px;
+      text-transform: uppercase;
+      background: var(--color-bg-panel-raised);
+      color: var(--color-text);
+      border: 2px solid var(--color-border);
+      padding: 8px 12px;
+      cursor: pointer;
+      text-decoration: none;
+      box-shadow: 0 4px 0 0 var(--color-bg-inset);
+      transition: transform 60ms steps(2), box-shadow 60ms steps(2);
+    }
+
+    .pixel-btn:active {
+      transform: translateY(4px);
+      box-shadow: none;
+    }
+
+    .pixel-btn--small {
+      padding: 4px 8px;
+      font-size: 8px;
+      box-shadow: 0 2px 0 0 var(--color-bg-inset);
+    }
+    .pixel-btn--small:active {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+
+    .pixel-btn--block {
+      display: flex;
+      width: 100%;
+    }
+
+    .pixel-btn--yellow {
+      background: var(--color-yellow);
+      color: var(--color-bg-inset);
+      border-color: #d19700;
+    }
+
+    .pixel-btn--teal {
+      background: var(--color-teal);
+      color: var(--color-bg-inset);
+      border-color: #00bcd4;
+    }
+
+    .pixel-btn--ghost {
+      background: transparent;
+      border-color: var(--color-border);
+    }
+
+    .pixel-btn--green {
+      background: #4caf50;
+      border-color: #388e3c;
+    }
+
+    .pixel-btn--red {
+      background: var(--color-red);
+      border-color: #c2003c;
+    }
+
+    /* --- DASHBOARD ELEMENTS --- */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 480px) {
+      .dashboard-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .grid-span-all {
+        grid-column: 1 / -1;
+      }
+    }
+
+    .balance-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px dashed var(--color-border-soft);
+    }
+    .balance-item:last-child {
+      border-bottom: none;
+    }
+    .balance-direction {
+      font-family: var(--font-pixel);
+      font-size: 10px;
+      margin-right: 8px;
+    }
+    .balance-direction--credit {
+      color: var(--color-teal);
+    }
+    .balance-direction--debt {
+      color: var(--color-red);
+    }
+
+    .on-tour-badge {
+      display: inline-block;
+      background: var(--color-red);
+      color: var(--color-text);
+      font-family: var(--font-pixel);
+      font-size: 8px;
+      padding: 4px 6px;
+      border: 1px solid var(--color-text);
+      margin-left: 8px;
+      animation: blink 1.2s step-end infinite;
+    }
+
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    /* --- LEADERBOARD & PROGRESS --- */
+    .leaderboard-tabs {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 12px;
+    }
+
+    .leaderboard-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 16px;
+      padding: 4px 0;
+    }
+
+    .category-item {
+      margin-bottom: 12px;
+    }
+    .category-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      margin-bottom: 4px;
+    }
+    .category-bar-bg {
+      width: 100%;
+      height: 10px;
+      background: var(--color-bg-inset);
+      border: 2px solid var(--color-border-soft);
+    }
+    .category-bar-fill {
+      height: 100%;
+      background: var(--color-teal);
+    }
+
+    /* --- SPARKLINE & LIST EXPANSIONS --- */
+    .sparkline-container {
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .sparkline-svg {
+      width: 100%;
+      height: 40px;
+      background: var(--color-bg-inset);
+      border: 2px solid var(--color-border-soft);
+      padding: 4px;
+      box-sizing: border-box;
+    }
+
+    .recent-kharcha-card {
+      padding: 10px;
+      margin-bottom: 8px;
+      text-decoration: none;
+      color: inherit;
+      display: block;
+      transition: border-color 100ms ease;
+    }
+    .recent-kharcha-card:hover {
+      border-color: var(--color-yellow);
+    }
+
+    /* --- SCREEN SWITCHING --- */
+    .view-screen {
+      display: none;
+    }
+    .view-screen.is-active {
+      display: block;
+    }
+
+    /* --- GBC CONTROLLER MODULE --- */
+    .gbc-nav-console {
+      background: var(--color-bg-panel);
+      border-top: var(--pixel) solid var(--color-border);
+      box-shadow: 0 -4px 0 0 var(--color-bg-inset);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      align-items: center;
+      z-index: 10;
+    }
+
+    .gbc-console-bezel {
+      width: 100%;
+      max-width: 500px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 20px;
+      background: var(--color-bg-inset);
+      border: 3px solid var(--color-border);
+      border-radius: 12px;
+      box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.6);
+    }
+
+    /* Chunky D-pad */
+    .gbc-dpad-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .gbc-dpad {
+      display: grid;
+      grid-template-columns: 28px 28px 28px;
+      grid-template-rows: 28px 28px 28px;
+      background: transparent;
+      position: relative;
+    }
+
+    .gbc-dpad-btn {
+      background: #33333b;
+      border: 2px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      cursor: pointer;
+      box-shadow: inset 0 2px 0 rgba(255,255,255,0.1);
+      transition: background 80ms ease, transform 80ms ease;
+    }
+
+    .gbc-dpad-btn:active,
+    .gbc-dpad-btn.is-active {
+      background: var(--color-yellow);
+    }
+
+    .gbc-dpad-btn:active {
+      transform: scale(0.95);
+    }
+
+    .gbc-dpad-arrow {
+      font-size: 11px;
+      color: #fff;
+      line-height: 1;
+    }
+
+    .gbc-dpad-btn:active .gbc-dpad-arrow,
+    .gbc-dpad-btn.is-active .gbc-dpad-arrow {
+      color: var(--color-bg);
+    }
+
+    .gbc-dpad-up {
+      grid-column: 2;
+      grid-row: 1;
+      border-bottom: none;
+      border-radius: 4px 4px 0 0;
+    }
+
+    .gbc-dpad-left {
+      grid-column: 1;
+      grid-row: 2;
+      border-right: none;
+      border-radius: 4px 0 0 4px;
+    }
+
+    .gbc-dpad-center-hub {
+      grid-column: 2;
+      grid-row: 2;
+      background: #33333b;
+      border: 2px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .gbc-dpad-dot {
+      width: 4px;
+      height: 4px;
+      background: #111;
+      border-radius: 50%;
+    }
+
+    .gbc-dpad-right {
+      grid-column: 3;
+      grid-row: 2;
+      border-left: none;
+      border-radius: 0 4px 4px 0;
+    }
+
+    .gbc-dpad-down {
+      grid-column: 2;
+      grid-row: 3;
+      border-top: none;
+      border-radius: 0 0 4px 4px;
+    }
+
+    /* SELECT / START */
+    .gbc-select-start-container {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      margin-top: 0;
+    }
+
+    .gbc-console-btn-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .gbc-console-pill-btn {
+      width: 32px;
+      height: 10px;
+      background: #4e4e56;
+      border: 2px solid var(--color-border);
+      border-radius: 8px;
+      transform: rotate(-25deg);
+      box-shadow: 0 2px 0 var(--color-bg-inset);
+      cursor: pointer;
+      transition: background 80ms ease, transform 80ms ease;
+    }
+
+    .gbc-console-pill-btn:active,
+    .gbc-console-pill-btn.is-active {
+      background: var(--color-yellow);
+    }
+
+    .gbc-console-pill-btn:active {
+      transform: rotate(-25deg) translateY(1px);
+      box-shadow: none;
+    }
+
+    .gbc-pill-label {
+      font-family: var(--font-pixel);
+      font-size: 7px;
+      color: var(--color-text-dim);
+      text-shadow: 1px 1px 0 var(--color-bg-inset);
+      letter-spacing: 0.5px;
+      margin-top: 4px;
+    }
+
+    /* A & B Action Buttons */
+    .gbc-action-buttons {
+      display: flex;
+      gap: 12px;
+      transform: rotate(-15deg);
+      padding: 4px;
+    }
+
+    .gbc-action-btn-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .gbc-round-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid var(--color-border);
+      box-shadow: 0 3px 0 var(--color-bg-inset);
+      cursor: pointer;
+      transition: transform 80ms ease, box-shadow 80ms ease, background 80ms ease;
+    }
+
+    .gbc-b-btn {
+      background: var(--color-red);
+    }
+    .gbc-a-btn {
+      background: var(--color-teal);
+    }
+
+    .gbc-round-btn:active,
+    .gbc-round-btn.is-active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--color-bg-inset);
+    }
+
+    .gbc-btn-label {
+      font-family: var(--font-pixel);
+      font-size: 9px;
+      font-weight: bold;
+      color: var(--color-text-dim);
+      text-shadow: 1px 1px 0 var(--color-bg-inset);
+      transform: rotate(15deg);
+    }
+
+    /* Bottom Text Links Row */
+    .gbc-labels-row {
+      display: flex;
+      justify-content: space-between;
+      width: 100%;
+      max-width: 500px;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .gbc-nav-text-link {
+      flex: 1;
+      font-family: var(--font-pixel);
+      font-size: 9px;
+      color: var(--color-text-dim);
+      text-decoration: none;
+      background: var(--color-bg-inset);
+      border: 2px solid var(--color-border);
+      padding: 10px 4px;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 38px;
+      cursor: pointer;
+      transition: all 100ms ease;
+    }
+
+    .gbc-nav-text-link:hover,
+    .gbc-nav-text-link.is-active {
+      color: var(--color-yellow);
+      background: var(--color-bg-panel-raised);
+      border-color: var(--color-yellow);
+      box-shadow: inset 0 0 4px rgba(255, 185, 0, 0.2);
+    }
+
+    @media (max-width: 480px) {
+      .gbc-nav-console {
+        padding: 16px;
+      }
+      .gbc-nav-text-link {
+        font-size: 7px;
+        padding: 6px 2px;
+        height: 32px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Scanline overlays -->
+  <div class="scanline-overlay"></div>
+
+      <!-- Persistent Header -->
+      <header class="persistent-header">
+        <h1 class="persistent-header__title">
+          <span class="title-full">MITRAN DA JUNCTION</span>
+          <span class="title-short">MDJ</span>
+        </h1>
+        <select class="group-switcher-select" id="group-switcher">
+          <option value="saadiwaadi">SAADI WAADI</option>
+          <option value="pind">PIND CLAN</option>
+          <option value="karachi">K-TOWN</option>
+        </select>
+        <div class="header-avatar-container" onclick="showScreen('profile')">
+          <!-- Pixel Avatar representation -->
+          <svg class="header-avatar-image" viewBox="0 0 16 16">
+            <rect width="16" height="16" fill="#251642"/>
+            <!-- Cute retro pixel character -->
+            <rect x="4" y="4" width="8" height="8" fill="#ffb900"/>
+            <rect x="5" y="6" width="2" height="2" fill="#000"/>
+            <rect x="9" y="6" width="2" height="2" fill="#000"/>
+            <rect x="6" y="9" width="4" height="1" fill="#ff0055"/>
+          </svg>
+        </div>
+      </header>
+
+      <!-- Viewport content wrapper -->
+      <main class="screen-viewport">
+
+        <!-- ============================================== -->
+        <!-- VIEW: DASHBOARD -->
+        <!-- ============================================== -->
+        <div id="view-dashboard" class="view-screen is-active">
+          <div class="screen-header">DASHBOARD</div>
+
+          <div class="dashboard-grid">
+            <!-- Widget 1: Balance Summary -->
+            <div class="pixel-panel dashboard-widget">
+              <h2>💰 BALANCE</h2>
+              <div class="balance-item">
+                <div>
+                  <span class="balance-direction balance-direction--credit">←</span>
+                  <span>Amrit Pal</span>
+                </div>
+                <strong>PKR 4,800.00</strong>
+              </div>
+              <div class="balance-item">
+                <div>
+                  <span class="balance-direction balance-direction--debt">→</span>
+                  <span>Harminder Singh</span>
+                </div>
+                <strong>PKR 1,250.00</strong>
+              </div>
+            </div>
+
+            <!-- Widget 2: Trip Status Card -->
+            <div class="pixel-panel dashboard-widget">
+              <h2>🎒 TRIP STATUS</h2>
+              <div style="display: flex; align-items: center; margin-bottom: 8px;">
+                <strong style="font-size: 20px;">KASHMIR TOUR</strong>
+                <span class="on-tour-badge">ON TOUR</span>
+              </div>
+              <p style="margin: 0 0 12px 0; color: var(--color-teal);">3 days remaining</p>
+              <button class="pixel-btn pixel-btn--small pixel-btn--yellow pixel-btn--block" onclick="showScreen('balances')">
+                + Log Kharcha
+              </button>
+            </div>
+
+            <!-- Widget 3: Streaks -->
+            <div class="pixel-panel dashboard-widget">
+              <h2>🔥 STREAKS</h2>
+              <div style="display: flex; flex-direction: column; gap: 8px;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <span>Active Streak:</span>
+                  <strong style="color: var(--color-teal); font-size: 20px;">5 days 🔥</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <span>On-Time Settlement:</span>
+                  <strong style="color: var(--color-yellow); font-size: 20px;">8 streak ⚡</strong>
+                </div>
+              </div>
+            </div>
+
+            <!-- Widget 4: Leaderboards -->
+            <div class="pixel-panel dashboard-widget">
+              <h2>🏆 LEADERBOARD</h2>
+              <div class="leaderboard-tabs">
+                <button class="pixel-btn pixel-btn--small pixel-btn--teal" style="flex: 1; font-size: 7px; padding: 4px;" onclick="switchLeaderboard('paid')">PAID MOST</button>
+                <button class="pixel-btn pixel-btn--small pixel-btn--ghost" style="flex: 1; font-size: 7px; padding: 4px;" onclick="switchLeaderboard('owes')">OWES MOST</button>
+                <button class="pixel-btn pixel-btn--small pixel-btn--ghost" style="flex: 1; font-size: 7px; padding: 4px;" onclick="switchLeaderboard('fastest')">FASTEST</button>
+              </div>
+
+              <div id="leaderboard-content">
+                <!-- Paid Most -->
+                <div class="leaderboard-row">
+                  <span>1. Harminder Singh</span>
+                  <strong style="color: var(--color-teal);">PKR 24,500</strong>
+                </div>
+                <div class="leaderboard-row">
+                  <span>2. Jaskaran Singh</span>
+                  <strong style="color: var(--color-teal);">PKR 18,200</strong>
+                </div>
+                <div class="leaderboard-row">
+                  <span>3. Amrit Pal</span>
+                  <strong style="color: var(--color-teal);">PKR 11,000</strong>
+                </div>
+              </div>
+            </div>
+
+            <!-- Widget 5: Category Spend Breakdown -->
+            <div class="pixel-panel dashboard-widget">
+              <h2>📊 CATEGORY SPEND</h2>
+              <div class="category-item">
+                <div class="category-header">
+                  <span>🍲 Food</span>
+                  <strong>PKR 18,500 (52%)</strong>
+                </div>
+                <div class="category-bar-bg">
+                  <div class="category-bar-fill" style="width: 52%;"></div>
+                </div>
+              </div>
+              <div class="category-item">
+                <div class="category-header">
+                  <span>🚗 Fuel & Travel</span>
+                  <strong>PKR 12,000 (34%)</strong>
+                </div>
+                <div class="category-bar-bg">
+                  <div class="category-bar-fill" style="width: 34%;"></div>
+                </div>
+              </div>
+              <div class="category-item">
+                <div class="category-header">
+                  <span>⛺ Gear & Lodging</span>
+                  <strong>PKR 5,000 (14%)</strong>
+                </div>
+                <div class="category-bar-bg">
+                  <div class="category-bar-fill" style="width: 14%;"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Widget 6: Trip Stats -->
+            <div class="pixel-panel dashboard-widget">
+              <h2>📈 TRIP STATISTICS</h2>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <div class="pixel-panel pixel-panel--raised" style="padding: 10px; margin-bottom: 0;">
+                  <span style="font-size: 11px; color: var(--color-text-dim);">TOTAL TRIPS</span>
+                  <strong style="display: block; font-size: 24px; margin-top: 4px;">6</strong>
+                </div>
+                <div class="pixel-panel pixel-panel--raised" style="padding: 10px; margin-bottom: 0;">
+                  <span style="font-size: 11px; color: var(--color-text-dim);">AVG / TRIP</span>
+                  <strong style="display: block; font-size: 15px; margin-top: 4px; color: var(--color-teal);">PKR 42,500</strong>
+                </div>
+                <div class="pixel-panel pixel-panel--raised" style="padding: 10px; margin-bottom: 0; grid-column: span 2;">
+                  <span style="font-size: 11px; color: var(--color-text-dim);">LATEST TRIP SPEND</span>
+                  <strong style="display: block; font-size: 20px; margin-top: 4px; color: var(--color-yellow);">PKR 35,500</strong>
+                </div>
+              </div>
+            </div>
+
+            <!-- Widget 7: Recent Transactions & Sparkline -->
+            <div class="pixel-panel dashboard-widget grid-span-all">
+              <h2>🕒 RECENT TRANSACTIONS</h2>
+              
+              <div class="sparkline-container">
+                <span style="font-size: 11px; color: var(--color-text-dim);">Spend Trend (Last 10 active days):</span>
+                <svg viewBox="0 0 100 25" class="sparkline-svg">
+                  <polyline
+                    fill="none"
+                    stroke="var(--color-teal)"
+                    stroke-width="3.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    points="0,20 11,18 22,22 33,10 44,15 55,5 66,12 77,2 88,8 100,0" />
+                </svg>
+              </div>
+
+              <div id="recent-transactions-list">
+                <div class="pixel-panel pixel-panel--raised recent-kharcha-card">
+                  <div style="display: flex; justify-content: space-between;">
+                    <strong>Highway Toll Tax</strong>
+                    <strong>PKR 1,500.00</strong>
+                  </div>
+                  <div style="display: flex; justify-content: space-between; font-size: 14px; color: var(--color-text-dim); margin-top: 4px;">
+                    <span>Trip: Kashmir Tour</span>
+                    <span>Paid by: Jaskaran Singh</span>
+                  </div>
+                </div>
+
+                <div class="pixel-panel pixel-panel--raised recent-kharcha-card">
+                  <div style="display: flex; justify-content: space-between;">
+                    <strong>Dhaba Dinner & Chai</strong>
+                    <strong>PKR 4,800.00</strong>
+                  </div>
+                  <div style="display: flex; justify-content: space-between; font-size: 14px; color: var(--color-text-dim); margin-top: 4px;">
+                    <span>Trip: Kashmir Tour</span>
+                    <span>Paid by: Amrit Pal</span>
+                  </div>
+                </div>
+
+                <div class="pixel-panel pixel-panel--raised recent-kharcha-card">
+                  <div style="display: flex; justify-content: space-between;">
+                    <strong>Camp Firewood</strong>
+                    <strong>PKR 850.00</strong>
+                  </div>
+                  <div style="display: flex; justify-content: space-between; font-size: 14px; color: var(--color-text-dim); margin-top: 4px;">
+                    <span>Trip: Kashmir Tour</span>
+                    <span>Paid by: Harminder Singh</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- More items hidden initially for mockup expansion demo -->
+              <div id="expanded-transactions" style="display: none;">
+                <div class="pixel-panel pixel-panel--raised recent-kharcha-card">
+                  <div style="display: flex; justify-content: space-between;">
+                    <strong>Jeep Rental Day 2</strong>
+                    <strong>PKR 12,000.00</strong>
+                  </div>
+                  <div style="display: flex; justify-content: space-between; font-size: 14px; color: var(--color-text-dim); margin-top: 4px;">
+                    <span>Trip: Kashmir Tour</span>
+                    <span>Paid by: Harminder Singh</span>
+                  </div>
+                </div>
+                <div class="pixel-panel pixel-panel--raised recent-kharcha-card">
+                  <div style="display: flex; justify-content: space-between;">
+                    <strong>Mineral Water Bottles</strong>
+                    <strong>PKR 600.00</strong>
+                  </div>
+                  <div style="display: flex; justify-content: space-between; font-size: 14px; color: var(--color-text-dim); margin-top: 4px;">
+                    <span>Trip: Kashmir Tour</span>
+                    <span>Paid by: Jaskaran Singh</span>
+                  </div>
+                </div>
+              </div>
+
+              <button class="pixel-btn pixel-btn--small pixel-btn--ghost pixel-btn--block" onclick="toggleTransactions()" id="btn-toggle-transactions">
+                View More
+              </button>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- VIEW: TRIPS -->
+        <!-- ============================================== -->
+        <div id="view-trips" class="view-screen">
+          <div class="screen-header">TRIPS</div>
+          <div class="pixel-panel">
+            <h2>KASHMIR TOUR</h2>
+            <p>Active roadtrip through Neelum Valley.</p>
+            <p style="color: var(--color-teal);">Dates: 2026-07-20 to 2026-07-28</p>
+            <button class="pixel-btn pixel-btn--small pixel-btn--yellow">View Details</button>
+          </div>
+          <div class="pixel-panel pixel-panel--raised">
+            <h2>NATHIAGALI RETREAT</h2>
+            <p>Weekend escape to the green hills.</p>
+            <p style="color: var(--color-text-dim);">Completed on 2026-06-15</p>
+          </div>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- VIEW: KHARCHAS (BALANCES) -->
+        <!-- ============================================== -->
+        <div id="view-balances" class="view-screen">
+          <div class="screen-header">KHARCHAS</div>
+          <div class="pixel-panel">
+            <h2>LOG A NEW EXPENSE</h2>
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+              <input type="text" placeholder="Description (e.g. Fuel, Dinner)" style="background: var(--color-bg-inset); color: white; border: 2px solid var(--color-border); padding: 8px; font-family: var(--font-retro); font-size: 16px;">
+              <input type="number" placeholder="Amount (PKR)" style="background: var(--color-bg-inset); color: white; border: 2px solid var(--color-border); padding: 8px; font-family: var(--font-retro); font-size: 16px;">
+              <button class="pixel-btn pixel-btn--yellow">SUBMIT</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- VIEW: LISTS -->
+        <!-- ============================================== -->
+        <div id="view-lists" class="view-screen">
+          <div class="screen-header">LISTS</div>
+          <div class="pixel-panel">
+            <h2>🍲 TOUR GROCERIES</h2>
+            <div style="display: flex; justify-content: space-between; padding: 4px 0;">
+              <span>[ ] Egg Cartons (x2)</span>
+              <strong style="color: var(--color-teal);">Urgent</strong>
+            </div>
+            <div style="display: flex; justify-content: space-between; padding: 4px 0;">
+              <span>[x] Instant Noodles (x10)</span>
+              <span style="text-decoration: line-through; color: var(--color-text-dim);">Done</span>
+            </div>
+          </div>
+          <div class="pixel-panel pixel-panel--raised">
+            <h2>🔧 VEHICLE CHECKLIST</h2>
+            <div style="display: flex; justify-content: space-between; padding: 4px 0;">
+              <span>[x] Spare tyre check</span>
+              <span style="color: var(--color-text-dim);">Checked</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- VIEW: PETITIONS -->
+        <!-- ============================================== -->
+        <div id="view-petitions" class="view-screen">
+          <div class="screen-header">PETITIONS</div>
+          <div class="pixel-panel">
+            <h2>Add Member: Jaskaran Singh</h2>
+            <p>Harminder proposed adding Jaskaran to the group.</p>
+            <div style="display: flex; gap: 8px; margin-top: 12px;">
+              <button class="pixel-btn pixel-btn--small pixel-btn--green">VOTE YES</button>
+              <button class="pixel-btn pixel-btn--small pixel-btn--red">VOTE NO</button>
+            </div>
+          </div>
+          <div class="pixel-panel pixel-panel--raised">
+            <h2>Governance: Switch to Democratic</h2>
+            <p>Proposal to require votes for all future expenses over PKR 10,000.</p>
+            <p style="color: var(--color-yellow);">Status: 2 Votes Pending</p>
+          </div>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- VIEW: PROFILE & SETTINGS -->
+        <!-- ============================================== -->
+        <div id="view-profile" class="view-screen">
+          <div class="screen-header">SETTINGS</div>
+          <div class="pixel-panel">
+            <h2>USER PROFILE</h2>
+            <p><strong>Name:</strong> Harminder Singh</p>
+            <p><strong>Handle:</strong> @harry_paji</p>
+            <button class="pixel-btn pixel-btn--small pixel-btn--red" style="margin-top: 10px;">LOGOUT</button>
+          </div>
+          <div class="pixel-panel pixel-panel--raised">
+            <h2>CLAN RULES</h2>
+            <p>Governance: Autocracy (Harminder)</p>
+            <p>Max expense limit: PKR 50,000</p>
+          </div>
+        </div>
+
+      </main>
+
+    <!-- GBC Console Controller Buttons -->
+    <nav class="gbc-nav-console" aria-label="Console Controller Navigation">
+      <div class="gbc-console-bezel">
+        
+        <!-- Left: D-pad -->
+        <div class="gbc-dpad-container">
+          <div class="gbc-dpad">
+            <button class="gbc-dpad-btn gbc-dpad-up" onclick="showScreen('trips')" title="Trips">
+              <span class="gbc-dpad-arrow">▲</span>
+            </button>
+            <div class="gbc-dpad-center-hub">
+              <span class="gbc-dpad-dot"></span>
+            </div>
+            <button class="gbc-dpad-btn gbc-dpad-down" onclick="showScreen('petitions')" title="Petitions">
+              <span class="gbc-dpad-arrow">▼</span>
+            </button>
+            <button class="gbc-dpad-btn gbc-dpad-left" onclick="showScreen('balances')" title="Balances">
+              <span class="gbc-dpad-arrow">◀</span>
+            </button>
+            <button class="gbc-dpad-btn gbc-dpad-right" onclick="showScreen('balances')" title="Settlements">
+              <span class="gbc-dpad-arrow">▶</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Center: SELECT / START -->
+        <div class="gbc-select-start-container">
+          <div class="gbc-console-btn-group">
+            <button class="gbc-console-pill-btn" onclick="showScreen('profile')" title="Settings"></button>
+            <span class="gbc-pill-label">SELECT</span>
+          </div>
+          <div class="gbc-console-btn-group">
+            <button class="gbc-console-pill-btn" onclick="showScreen('dashboard')" title="Dashboard"></button>
+            <span class="gbc-pill-label">START</span>
+          </div>
+        </div>
+
+        <!-- Right: Action buttons B / A -->
+        <div class="gbc-action-buttons">
+          <div class="gbc-action-btn-wrapper">
+            <button class="gbc-round-btn gbc-b-btn" onclick="showScreen('lists')" title="Lists"></button>
+            <span class="gbc-btn-label">B</span>
+          </div>
+          <div class="gbc-action-btn-wrapper">
+            <button class="gbc-round-btn gbc-a-btn" onclick="showScreen('balances')" title="Kharchas"></button>
+            <span class="gbc-btn-label">A</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Nav Text Labels Row -->
+      <div class="gbc-labels-row">
+        <a class="gbc-nav-text-link is-active" onclick="showScreen('dashboard')" id="lbl-dashboard">DASHBOARD</a>
+        <a class="gbc-nav-text-link" onclick="showScreen('trips')" id="lbl-trips">TRIPS</a>
+        <a class="gbc-nav-text-link" onclick="showScreen('balances')" id="lbl-balances">KHARCHAS</a>
+        <a class="gbc-nav-text-link" onclick="showScreen('lists')" id="lbl-lists">LISTS</a>
+        <a class="gbc-nav-text-link" onclick="showScreen('petitions')" id="lbl-petitions">PETITIONS</a>
+      </div>
+    </nav>
+
+  <script>
+    // --- SIMPLE MOCK ROUTER ---
+    function showScreen(screenId) {
+      // Hide all screens
+      const screens = document.querySelectorAll('.view-screen');
+      screens.forEach(s => s.classList.remove('is-active'));
+
+      // Show selected screen
+      const activeScreen = document.getElementById('view-' + screenId);
+      if (activeScreen) {
+        activeScreen.classList.add('is-active');
+      }
+
+      // Highlight active text link
+      const links = document.querySelectorAll('.gbc-nav-text-link');
+      links.forEach(l => l.classList.remove('is-active'));
+      const activeLink = document.getElementById('lbl-' + screenId);
+      if (activeLink) {
+        activeLink.classList.add('is-active');
+      }
+
+      // Sync active state on controller buttons (Visual feedback)
+      const dpadUp = document.querySelector('.gbc-dpad-up');
+      const dpadDown = document.querySelector('.gbc-dpad-down');
+      const dpadLeft = document.querySelector('.gbc-dpad-left');
+      const dpadRight = document.querySelector('.gbc-dpad-right');
+      const selectBtn = document.querySelector('.gbc-console-pill-btn[title="Settings"]');
+      const startBtn = document.querySelector('.gbc-console-pill-btn[title="Dashboard"]');
+      const bBtn = document.querySelector('.gbc-b-btn');
+      const aBtn = document.querySelector('.gbc-a-btn');
+
+      // Reset active styles
+      [dpadUp, dpadDown, dpadLeft, dpadRight, selectBtn, startBtn, bBtn, aBtn].forEach(el => {
+        if(el) el.classList.remove('is-active');
+      });
+
+      if (screenId === 'trips' && dpadUp) dpadUp.classList.add('is-active');
+      if (screenId === 'petitions' && dpadDown) dpadDown.classList.add('is-active');
+      if (screenId === 'balances') {
+        if (dpadLeft) dpadLeft.classList.add('is-active');
+        if (aBtn) aBtn.classList.add('is-active');
+      }
+      if (screenId === 'lists' && bBtn) bBtn.classList.add('is-active');
+      if (screenId === 'profile' && selectBtn) selectBtn.classList.add('is-active');
+      if (screenId === 'dashboard' && startBtn) startBtn.classList.add('is-active');
+    }
+
+    // --- LEADERBOARD MOCK DATA SWITCHING ---
+    const leaderboards = {
+      paid: `
+        <div class="leaderboard-row">
+          <span>1. Harminder Singh</span>
+          <strong style="color: var(--color-teal);">PKR 24,500</strong>
+        </div>
+        <div class="leaderboard-row">
+          <span>2. Jaskaran Singh</span>
+          <strong style="color: var(--color-teal);">PKR 18,200</strong>
+        </div>
+        <div class="leaderboard-row">
+          <span>3. Amrit Pal</span>
+          <strong style="color: var(--color-teal);">PKR 11,000</strong>
+        </div>
+      `,
+      owes: `
+        <div class="leaderboard-row">
+          <span>1. Amrit Pal</span>
+          <strong style="color: var(--color-red);">PKR 4,800</strong>
+        </div>
+        <div class="leaderboard-row">
+          <span>2. Jaskaran Singh</span>
+          <strong style="color: var(--color-red);">PKR 3,500</strong>
+        </div>
+      `,
+      fastest: `
+        <div class="leaderboard-row">
+          <span>1. Harminder Singh</span>
+          <strong style="color: var(--color-yellow);">1.2 hrs</strong>
+        </div>
+        <div class="leaderboard-row">
+          <span>2. Amrit Pal</span>
+          <strong style="color: var(--color-yellow);">4.5 hrs</strong>
+        </div>
+        <div class="leaderboard-row">
+          <span>3. Jaskaran Singh</span>
+          <strong style="color: var(--color-yellow);">12.0 hrs</strong>
+        </div>
+      `
+    };
+
+    function switchLeaderboard(tab) {
+      const container = document.getElementById('leaderboard-content');
+      container.innerHTML = leaderboards[tab];
+
+      const buttons = document.querySelectorAll('.leaderboard-tabs button');
+      buttons.forEach(btn => {
+        btn.className = 'pixel-btn pixel-btn--small pixel-btn--ghost';
+      });
+
+      // Highlight active
+      event.target.className = 'pixel-btn pixel-btn--small pixel-btn--teal';
+    }
+
+    // --- RECENT TRANSACTIONS EXPANSION ---
+    function toggleTransactions() {
+      const expanded = document.getElementById('expanded-transactions');
+      const btn = document.getElementById('btn-toggle-transactions');
+      if (expanded.style.display === 'none') {
+        expanded.style.display = 'block';
+        btn.innerText = 'View Less';
+      } else {
+        expanded.style.display = 'none';
+        btn.innerText = 'View More';
+      }
+    }
+  </script>
+</body>
+</html>

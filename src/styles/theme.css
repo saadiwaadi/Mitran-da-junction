@@ -131,18 +131,21 @@ button {
 }
 
 .app-shell {
-  min-height: 100%;
+  height: 100vh;
   display: flex;
   flex-direction: column;
   position: relative;
+  overflow: hidden;
+  background: var(--color-bg);
 }
 
 .app-content {
   flex: 1;
-  /* Extra top clearance keeps the fixed ProfileChip (top-right) from
-     overlapping each screen's own header action button. */
-  padding: calc(52px + env(safe-area-inset-top)) 16px calc(200px + env(safe-area-inset-bottom));
+  overflow-y: auto;
+  padding: 16px 16px 32px;
   max-width: 640px;
   width: 100%;
   margin: 0 auto;
 }
+
+

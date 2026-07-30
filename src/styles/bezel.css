@@ -3,7 +3,7 @@
    untouched, this just paints a shell around it. Layered separately from
    .scanline-overlay (different z-index, additive, not a replacement). */
 .gb-bezel {
-  position: fixed;
+  position: absolute;
   inset: 0;
   z-index: 9998; /* just under .scanline-overlay's 9999 */
   pointer-events: none;

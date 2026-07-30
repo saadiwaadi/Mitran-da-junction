@@ -1,17 +1,17 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider, useAuth } from './lib/authContext'
 import { ScanlineOverlay } from './components/ScanlineOverlay'
-import { GameBoyBezel } from './components/GameBoyBezel'
 import { BootSequence } from './components/BootSequence'
 import { NotificationStack } from './components/NotificationStack'
 import { ConfirmDialogHost } from './components/ConfirmDialogHost'
 import { DPadNav } from './components/DPadNav'
-import { ProfileChip } from './components/ProfileChip'
+import { PersistentHeader } from './components/PersistentHeader'
 import { LoginScreen } from './screens/LoginScreen'
+import { DashboardScreen } from './screens/DashboardScreen'
 import { TripListScreen } from './screens/TripListScreen'
 import { TripDetailScreen } from './screens/TripDetailScreen'
-import { ChipaCreateScreen } from './screens/ChipaCreateScreen'
-import { ChipaDetailScreen } from './screens/ChipaDetailScreen'
+import { KharchaCreateScreen } from './screens/KharchaCreateScreen'
+import { KharchaDetailScreen } from './screens/KharchaDetailScreen'
 import { BalancesScreen } from './screens/BalancesScreen'
 import { SettlementsScreen } from './screens/SettlementsScreen'
 import { PetitionsHomeScreen } from './screens/PetitionsHomeScreen'
@@ -22,6 +22,9 @@ import { ListsHomeScreen } from './screens/ListsHomeScreen'
 import { ListCategoryScreen } from './screens/ListCategoryScreen'
 import { ListBranchScreen } from './screens/ListBranchScreen'
 import { ProfileScreen } from './screens/ProfileScreen'
+import { GroupManagementScreen } from './screens/GroupManagementScreen'
+import { GroupMemberAddPetitionScreen } from './screens/GroupMemberAddPetitionScreen'
+import { GroupGovernanceChangePetitionScreen } from './screens/GroupGovernanceChangePetitionScreen'
 
 function AppShell() {
   const { loading, currentUser } = useAuth()
@@ -36,30 +39,33 @@ function AppShell() {
 
   return (
     <div className="app-shell">
-      <GameBoyBezel />
       <ScanlineOverlay />
       <BootSequence />
       <NotificationStack />
       <ConfirmDialogHost />
+      {currentUser && <PersistentHeader />}
       <Routes>
         <Route path="/login" element={<LoginScreen />} />
+        <Route path="/dashboard" element={<DashboardScreen />} />
         <Route path="/trips" element={<TripListScreen />} />
         <Route path="/trips/:tripId" element={<TripDetailScreen />} />
-        <Route path="/trips/:tripId/chipas/new" element={<ChipaCreateScreen />} />
-        <Route path="/trips/:tripId/chipas/:chipaId" element={<ChipaDetailScreen />} />
+        <Route path="/trips/:tripId/kharchas/new" element={<KharchaCreateScreen />} />
+        <Route path="/trips/:tripId/kharchas/:kharchaId" element={<KharchaDetailScreen />} />
         <Route path="/balances" element={<BalancesScreen />} />
         <Route path="/settlements" element={<SettlementsScreen />} />
         <Route path="/petitions" element={<PetitionsHomeScreen />} />
         <Route path="/petitions/trip-suggestions/:petitionId" element={<TripSuggestionBoardScreen />} />
         <Route path="/petitions/add-member/:petitionId" element={<AddMemberPetitionScreen />} />
         <Route path="/petitions/money-back/:petitionId" element={<MoneyBackPetitionScreen />} />
+        <Route path="/petitions/member-add/:petitionId" element={<GroupMemberAddPetitionScreen />} />
+        <Route path="/petitions/governance-change/:petitionId" element={<GroupGovernanceChangePetitionScreen />} />
+        <Route path="/groups" element={<GroupManagementScreen />} />
         <Route path="/lists" element={<ListsHomeScreen />} />
         <Route path="/lists/:categoryId" element={<ListCategoryScreen />} />
         <Route path="/lists/:categoryId/:branchId" element={<ListBranchScreen />} />
         <Route path="/profile" element={<ProfileScreen />} />
-        <Route path="*" element={<Navigate to={currentUser ? '/trips' : '/login'} replace />} />
+        <Route path="*" element={<Navigate to={currentUser ? '/dashboard' : '/login'} replace />} />
       </Routes>
-      {currentUser && <ProfileChip />}
       {currentUser && <DPadNav />}
     </div>
   )

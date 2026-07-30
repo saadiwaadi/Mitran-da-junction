@@ -1,0 +1,120 @@
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+@media (min-width: 768px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.dashboard-widget {
+  display: flex;
+  flex-direction: column;
+}
+
+.dashboard-widget h2 {
+  margin-top: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.balance-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px dashed var(--color-border-soft);
+}
+
+.balance-item:last-child {
+  border-bottom: none;
+}
+
+.balance-direction {
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  margin-right: 8px;
+}
+
+.balance-direction--credit {
+  color: var(--color-green);
+}
+
+.balance-direction--debt {
+  color: var(--color-red);
+}
+
+.on-tour-badge {
+  display: inline-block;
+  background: var(--color-red);
+  color: var(--color-text);
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  padding: 4px 6px;
+  animation: retro-blink 1s step-end infinite;
+  border: 1px solid var(--color-text);
+  margin-left: 8px;
+  vertical-align: middle;
+}
+
+@keyframes retro-blink {
+  0%, 49% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0;
+  }
+}
+
+.recent-kharcha-item {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  margin-bottom: 8px;
+}
+
+.recent-kharcha-item:last-child {
+  margin-bottom: 0;
+}
+
+.recent-kharcha-card {
+  transition: transform 60ms steps(2);
+}
+
+.recent-kharcha-card:hover {
+  transform: scale(1.01);
+  border-color: var(--color-yellow);
+}
+
+.attention-item {
+  margin-bottom: 8px;
+  border-bottom: 1px dashed var(--color-border-soft);
+  padding-bottom: 8px;
+}
+
+.attention-item:last-child {
+  margin-bottom: 0;
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.leaderboard-tabs button {
+  transition: transform 60ms steps(2);
+}
+
+.leaderboard-tabs button:active {
+  transform: translateY(1px);
+}
+
+.dashboard-widget h2 {
+  font-size: 14px;
+  border-bottom: 2px solid var(--color-border);
+  padding-bottom: 8px;
+  margin-bottom: 12px;
+  letter-spacing: 0.5px;
+}
+
