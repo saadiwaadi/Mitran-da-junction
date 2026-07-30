@@ -8,9 +8,9 @@ describe('avatars service', () => {
     await db.open()
   })
 
-  it('seeds exactly the 9-avatar catalog, unlocked', async () => {
+  it('seeds exactly the catalog, unlocked', async () => {
     const avatars = await listAvatars()
-    expect(avatars).toHaveLength(9)
+    expect(avatars).toHaveLength(AVATAR_CATALOG.length)
     expect(avatars.every((a) => !a.is_locked && !a.claimed_by)).toBe(true)
     expect(avatars.map((a) => a.id).sort()).toEqual(AVATAR_CATALOG.map((a) => a.id).sort())
   })
@@ -18,7 +18,7 @@ describe('avatars service', () => {
   it('does not double-seed under concurrent callers (same race class as ensureSeeded)', async () => {
     await Promise.all([ensureAvatarsSeeded(), ensureAvatarsSeeded(), ensureAvatarsSeeded()])
     const count = await db.avatars.count()
-    expect(count).toBe(9)
+    expect(count).toBe(AVATAR_CATALOG.length)
   })
 
   it('claiming locks the avatar to that member', async () => {
